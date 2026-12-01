@@ -14,4 +14,6 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 
 ## Nhà cung cấp
 - **TM‑T** (Thiên Minh · Minh Sáng, mã tủ TM… / T…): Modem KNTT đọc/nạp tự động + Bộ điều khiển TT.
-- **Slight** (Slighting, mã tủ SL…): tra cứu tủ, Terminal, Sổ tay, nguồn riêng cho Modem KNTT và Bộ điều khiển TT. Chưa có tài liệu nên chưa tự đọc/nạp.
+- **Slight** (Slighting, mã tủ SL…): tra cứu tủ, Terminal, Sổ tay, nguồn riêng cho Modem KNTT và Bộ điều khiển TT. Định danh tủ qua Bluetooth bằng app Kết nối thông minh (Citisys, com.ketnoithongminh); Tủ KNTT tra Mã tủ 6 số để chọn đúng tủ.
+- Slight · Cài đặt tủ: mã SLXYZ.NB → Smart HCM ID / kênh Kepware SLXYZ, Order / Device NB; điền sẵn form Citisys Cabinet và Kepware.
+- Slight · Bộ điều khiển TT · Dữ liệu: 239 biến mỗi tủ (device_template.json), 20 Device / kênh, lệch 256 D/M.
