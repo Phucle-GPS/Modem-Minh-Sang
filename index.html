@@ -157,6 +157,13 @@ main{flex:1;padding:16px 18px calc(96px + env(safe-area-inset-bottom,0px))}
 .search-wrap{position:relative;margin-bottom:10px}
 .search-wrap svg{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--text-2)}
 .search-wrap input{width:100%;padding:12px 14px 12px 38px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:15px}
+.search-wrap .scan-btn{position:absolute;right:5px;top:50%;margin-top:-18px;width:36px;height:36px;border:none;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.search-wrap .scan-btn svg{position:static;margin:0;width:20px;height:20px;color:inherit}
+.search-wrap.has-scan input{padding-right:48px}
+#scanDlg .modal-sheet{padding:14px}
+#scanVideo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#000;display:block}
+.scan-frame{position:relative}
+.scan-frame:after{content:"";position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid var(--accent);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none}
 .search-wrap input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .lib-stats{display:flex;gap:8px;margin-bottom:12px}
 .lib-stats div{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
@@ -312,6 +319,7 @@ details.adv summary::-webkit-details-marker{display:none}
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.2v.01"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3"/></symbol>
   <symbol id="i-bad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-antenna" viewBox="0 0 24 24"><path d="M12 12v9M8.5 21h7"/><circle cx="12" cy="10" r="1.6"/><path d="M8.2 6.6a5 5 0 0 0 0 6.8M15.8 6.6a5 5 0 0 1 0 6.8M5.4 3.8a9 9 0 0 0 0 12.4M18.6 3.8a9 9 0 0 1 0 12.4"/></symbol>
   <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
@@ -488,18 +496,24 @@ details.adv summary::-webkit-details-marker{display:none}
           <li>Chờ “Đang nạp thông tin kết nối” đến khi hiện <b>Nạp thành công</b>. Đối chiếu Mã tủ, Mã PE, địa chỉ với thẻ tủ trong app này.</li>
           <li>Lỗi: chọn lại tên tủ và làm lại từ bước 5. Quá <b>5 lần</b> vẫn lỗi → liên hệ công ty để hỗ trợ.</li>
         </ol>
-        <div class="help" style="font-size:11.5px;color:var(--text-2);margin-top:8px">Theo “Hướng dẫn cài đặt sử dụng app định danh tủ điều khiển thông minh” (7 trang). Chưa có app: cài từ file APK được cấp hoặc Google Play, tìm “Kết nối thông minh” (Citisys).</div>
+        <div class="help" style="font-size:11.5px;color:var(--text-2);margin-top:8px">Nút <b>Mở app Kết nối thông minh</b> đưa tới trang app trong <b>CH Play</b>, bấm <b>Mở</b> là vào app (app Citisys không cho trang web mở thẳng). Nếu CH Play báo “Cài đặt” dù máy đã có app cài bằng file APK: mở app từ màn hình chính, hoặc giữ icon app → kéo ra cạnh icon Tủ KNTT cho tiện.<br>Theo “Hướng dẫn cài đặt sử dụng app định danh tủ điều khiển thông minh” (7 trang). Chưa có app: cài từ file APK được cấp hoặc Google Play, tìm “Kết nối thông minh” (Citisys).</div>
       </div>
       <div class="sec-title">Tra cứu tủ Slight</div>
       <div class="card">
-        <div class="field" style="margin:0"><label>Chọn tủ (tên tủ, tên đường hoặc mã SL…)</label>
-          <div class="search-wrap" style="margin:0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg>
-          <input id="slCode" placeholder="vd: Viện Trợ Mỹ, 105433, SL408.02" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+        <div class="field" style="margin:0"><label>Tìm tủ: gõ hoặc bấm <b>quét</b> mã trên board / bảng tên</label>
+          <div class="search-wrap has-scan" style="margin:0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg>
+          <input id="slCode" placeholder="Tên tủ, mã SL…, mã tủ, mã board hoặc quét" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="scan-btn" data-scan="slCode" aria-label="Quét mã trên thiết bị" title="Quét mã trên thiết bị"><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg></button></div>
           <div class="sug hidden" id="slSug"></div>
           <div class="help" id="slHelp"></div>
           <div id="slInfo"></div>
           <div class="help" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span id="slSyncInfo"></span><button class="link-btn" id="btnSlSync" style="padding:0">Cập nhật từ app Thống Kê</button></div>
         </div>
+      </div>
+      <div class="sec-title">Board 4G đã gán</div>
+      <div class="card">
+        <div id="slBoardList"></div>
+        <div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="btnBoardExport">Sao chép danh sách</button><button class="btn ghost sm" id="btnBoardImport">Dán danh sách</button></div>
+        <div class="help">Lưu trên điện thoại này. Muốn cả đội dùng chung: “Sao chép danh sách” gửi Zalo, máy khác bấm “Dán danh sách”.</div>
       </div>
       <div class="sec-title">Theo quận</div>
       <div class="card" id="slStats"></div>
@@ -531,8 +545,8 @@ details.adv summary::-webkit-details-marker{display:none}
       <div class="sec-title">Chọn tủ</div>
       <div class="card">
         <div class="field" style="margin:0"><label>Tên tủ, tên đường, mã SL… hoặc Mã tủ 6 số</label>
-          <div class="search-wrap" style="margin:0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg>
-          <input id="ssCode" placeholder="vd: Viện Trợ Mỹ, SL408.02, 105433" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+          <div class="search-wrap has-scan" style="margin:0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg>
+          <input id="ssCode" placeholder="Tên tủ, mã SL…, mã tủ, mã board hoặc quét" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="scan-btn" data-scan="ssCode" aria-label="Quét mã trên thiết bị" title="Quét mã trên thiết bị"><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-scan"/></svg></button></div>
           <div class="sug hidden" id="ssSug"></div>
           <div class="help" id="ssHelp">Chọn tủ là app tự tính Smart HCM ID, Order, kênh và Device Kepware.</div>
         </div>
@@ -564,6 +578,7 @@ details.adv summary::-webkit-details-marker{display:none}
         <div class="ov-row"><span class="k">Kết nối</span><span class="v">Cổng COM qua cáp USB‑C → RS232</span></div>
         <div class="ov-row"><span class="k">Giao thức</span><span class="v" id="ctrlProto">Chưa xác định</span></div>
       </div>
+      <div id="ctrlCap"></div>
       <div class="sec-title">Nguồn dùng cho bộ điều khiển</div>
       <div id="ctrlSrcList"></div>
       <div class="btn-row" style="margin-top:6px">
@@ -598,7 +613,7 @@ details.adv summary::-webkit-details-marker{display:none}
           <div class="field" style="margin:0"><label>Lọc</label><select id="slGrp"><option value="">Tất cả</option><option value="1">1 · Thời gian, ZEN, trạng thái tủ</option><option value="2">2 · Đồng hồ điện (PM)</option><option value="3">3 · Dim đèn Zigbee</option><option value="x">Kết nối TT</option></select></div>
         </div>
         <div class="search-wrap" style="margin:10px 0 0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg><input id="slTagQ" placeholder="Tìm: dong dien, contactor, D0060…" autocomplete="off" spellcheck="false"></div>
-        <div class="help" id="slTagCount"></div>
+        <div class="help" id="slTagCount"></div><div class="help" style="margin-top:0">Bấm vào một biến để <b>giải mã giá trị</b> đọc trên SCADA (mã lỗi, đèn nào mất kết nối, nhóm đèn, dòng từng đèn…).</div>
         <div id="slTagList"></div>
       </div>
     </section>
@@ -738,6 +753,12 @@ details.adv summary::-webkit-details-marker{display:none}
 </div>
 
 <!-- ===== Hộp thoại chung ===== -->
+<div class="modal-scrim" id="scanDlg"><div class="modal-sheet" role="dialog">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">Quét mã trên thiết bị</b><button class="btn ghost sm" id="scanClose" style="width:auto">Đóng</button></div>
+  <div class="scan-frame"><video id="scanVideo" playsinline muted></video></div>
+  <div class="help" id="scanStatus" style="margin-top:8px">Đưa mã QR / mã vạch trên board 4G, tem modem hoặc bảng tên tủ vào khung.</div>
+  <div class="btn-row" style="margin-top:8px"><label class="btn ghost sm" style="margin:0">Chọn ảnh có mã<input type="file" accept="image/*" capture="environment" id="scanFile" hidden></label><button class="btn ghost sm" id="scanTorch" hidden>Bật đèn</button></div>
+</div></div>
 <div class="modal-scrim" id="dlg"><div class="modal-sheet" role="dialog">
   <div class="grab"></div>
   <div class="mtop"><h2 id="dlgTitle"></h2><button class="mclose" data-close><svg fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><use href="#i-x"/></svg></button></div>
@@ -750,7 +771,7 @@ details.adv summary::-webkit-details-marker{display:none}
   <div class="grab"></div>
   <div class="mtop"><h2>📖 Hướng dẫn sử dụng</h2><button class="mclose" data-close><svg fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><use href="#i-x"/></svg></button></div>
   <p class="hp-intro">Đọc cấu hình module kết nối trung tâm 4G (Minh Sáng hoặc Thiên Minh, cách làm giống nhau) và nạp sang module khác qua cổng Type‑C của điện thoại.</p>
-  <div class="hint info" style="margin:10px 0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-info"/></svg><div><b>Chọn nhà cung cấp</b> ở đầu màn hình:<br>• <b>TM‑T</b> (Thiên Minh · Minh Sáng, mã tủ TM… / T…): đọc/nạp modem tự động, tự tính port từ mã tủ.<br>• <b>Slight</b> (Slighting, mã tủ SL…): định danh tủ qua <b>Bluetooth</b> bằng app <b>Kết nối thông minh</b> (Citisys). Tủ KNTT tra 943 tủ và cho <b>Mã tủ</b> 6 số để chọn đúng tủ (nhiều tủ trùng tên), nút mở app Citisys, hướng dẫn 7 bước. Tab <b>Cài đặt tủ</b>: chọn tủ là app tự tính <b>Smart HCM ID</b> (SLXYZ), <b>Order</b> (NB), kênh và Device Kepware, nhớ Port mỗi kênh, Client ID, Zone; nút chép từng ô. Bộ điều khiển TT → <b>Dữ liệu</b>: 239 biến mỗi tủ.<br>Mỗi nhà cung cấp có 2 mục con <b>Modem KNTT</b> và <b>Bộ điều khiển TT</b>, nguồn và sổ tay riêng.</div></div>
+  <div class="hint info" style="margin:10px 0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-info"/></svg><div><b>Chọn nhà cung cấp</b> ở đầu màn hình:<br>• <b>TM‑T</b> (Thiên Minh · Minh Sáng, mã tủ TM… / T…): đọc/nạp modem tự động, tự tính port từ mã tủ.<br>• <b>Slight</b> (Slighting, mã tủ SL…): định danh tủ qua <b>Bluetooth</b> bằng app <b>Kết nối thông minh</b> (Citisys). Tủ KNTT tra 943 tủ và cho <b>Mã tủ</b> 6 số để chọn đúng tủ (nhiều tủ trùng tên), nút mở app Citisys, hướng dẫn 7 bước. Nút <b>quét</b> ở ô tìm tủ: đọc QR / mã vạch trên board 4G, tem hoặc bảng tên (mã SL…, mã tủ, mã PE, mã quản lý) → ra tủ; mã board lạ thì chọn tủ để gán, lần sau quét là ra. Tab <b>Cài đặt tủ</b>: chọn tủ là app tự tính <b>Smart HCM ID</b> (SLXYZ), <b>Order</b> (NB), kênh và Device Kepware, nhớ Port mỗi kênh, Client ID, Zone; nút chép từng ô. Bộ điều khiển TT → <b>Dữ liệu</b>: 239 biến mỗi tủ.<br>Mỗi nhà cung cấp có 2 mục con <b>Modem KNTT</b> và <b>Bộ điều khiển TT</b>, nguồn và sổ tay riêng.</div></div>
 
   <details open><summary><span class="n">★</span>Hai thiết bị &amp; gán nguồn</summary><div class="bd"><ul>
     <li>Dùng công tắc trên đầu trang để chọn <b>Modem KNTT</b> (module 4G gửi dữ liệu về trung tâm) hoặc <b>Bộ điều khiển TT</b> (tủ điều khiển chiếu sáng).</li>
@@ -1276,7 +1297,7 @@ function tuFlagNote(t){
 }
 function tuCard(t){
   return `<div class="cfg-card" style="margin-top:8px"><div class="top"><div style="min-width:0"><div class="name">${esc(t[1])}</div><div class="sub">${esc([vendorOf(t[0]), t[2] && t[2] !== t[1] ? "Tên ngắn: " + t[2] : "", t[8]].filter(Boolean).join(" · "))}</div></div><div class="port mono">${esc(t[0])}</div></div>
-    <dl class="kv"><dt>Đường</dt><dd style="font-family:inherit">${esc(t[4])}</dd><dt>Địa chỉ</dt><dd style="font-family:inherit">${esc(t[7])}</dd><dt>Phường · Quận</dt><dd style="font-family:inherit">${esc([t[5], t[6]].filter(Boolean).join(" · "))}</dd>${t[12] ? `<dt>Mã tủ (số)</dt><dd>${esc(t[12])}</dd>` : ""}<dt>Thiết bị (Thống Kê)</dt><dd style="font-family:inherit">${esc(t[11] || "để trống")}</dd>${/^SL/.test(t[0]) ? "" : `<dt>Port</dt><dd>${+t[9] > 0 ? esc(t[9]) : "chưa xác định"}</dd>`}</dl></div>` + tuFlagNote(t);
+    <dl class="kv"><dt>Đường</dt><dd style="font-family:inherit">${esc(t[4])}</dd><dt>Địa chỉ</dt><dd style="font-family:inherit">${esc(t[7])}</dd><dt>Phường · Quận</dt><dd style="font-family:inherit">${esc([t[5], t[6]].filter(Boolean).join(" · "))}</dd>${t[12] ? `<dt>Mã tủ (số)</dt><dd>${esc(t[12])}</dd>` : ""}${/^SL/.test(t[0]) && typeof slTuGet === "function" && slTuGet(t[0]).client ? `<dt>Board 4G</dt><dd>${esc(slTuGet(t[0]).client)}</dd>` : ""}<dt>Thiết bị (Thống Kê)</dt><dd style="font-family:inherit">${esc(t[11] || "để trống")}</dd>${/^SL/.test(t[0]) ? "" : `<dt>Port</dt><dd>${+t[9] > 0 ? esc(t[9]) : "chưa xác định"}</dd>`}</dl></div>` + tuFlagNote(t);
 }
 function tuPicker(inp, sug, info, help, defHelp, onPick){
   help.innerHTML = defHelp;
@@ -1352,27 +1373,57 @@ function slInit(){
   const rows = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="ov-row"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join("");
   $("slStats").innerHTML = rows(by) + `<div class="help" style="margin:10px 0 4px;font-weight:700">Thiết bị kết nối (cột Thống Kê)</div>` + rows(dev);
 }
+function slBoardRender(){
+  const b = slBoards(), ids = Object.keys(b).sort();
+  $("slBoardList").innerHTML = ids.length ? ids.map(id => { const t = SL_BY_CODE[b[id]]; return `<div class="ov-row"><span class="k mono">${esc(id)}</span><span class="v">${t ? esc(t[1]) + ` <span class="mono" style="color:var(--text-2)">${esc(t[0])}</span>` : esc(b[id])}</span></div>`; }).join("") : `<div class="empty" style="padding:10px">Chưa gán board nào. Quét mã trên board 4G rồi chọn tủ để gán.</div>`;
+}
+$("btnBoardExport").onclick = async () => {
+  const b = slBoards(), ids = Object.keys(b).sort(); if (!ids.length) return toast("Chưa có board nào");
+  const txt = "BOARD;MA_KET_NOI;TEN_TU\n" + ids.map(id => `${id};${b[id]};${(SL_BY_CODE[b[id]] || [,""])[1]}`).join("\n");
+  try{ await navigator.clipboard.writeText(txt); toast(`Đã sao chép ${ids.length} board`, "ok"); }catch(_){ toast("Không sao chép được", "err"); }
+};
+$("btnBoardImport").onclick = async () => {
+  let txt = ""; try{ txt = await navigator.clipboard.readText(); }catch(_){}
+  if (!/;SL\d{3}\.\d{2}/i.test(txt)) txt = prompt("Dán danh sách board (BOARD;MA_KET_NOI;…):", "") || "";
+  let n = 0;
+  for (const line of txt.split(/\r?\n/)){ const [id, code] = line.split(";").map(x => (x || "").trim().toUpperCase()); if (id && SL_BY_CODE[code] && id !== "BOARD"){ const b = slBoards(); if (b[id] && b[id] !== code) slTuSave(b[id], {client:""}); slTuSave(code, {client:id}); n++; } }
+  slBoardRender(); toast(n ? `Đã nhập ${n} board` : "Không có dòng hợp lệ", n ? "ok" : "err");
+};
+function slBoardBox(t){
+  const cur = slTuGet(t[0]).client || "";
+  if (slPendingBoard && slPendingBoard !== cur) return `<div class="cfg-card" style="margin-top:8px;border-color:var(--accent)"><div class="name">Gán board vừa quét cho tủ này?</div><div class="sub">Board <b class="mono">${esc(slPendingBoard)}</b>${cur ? ` (thay board cũ <span class="mono">${esc(cur)}</span>)` : ""} → ${esc(t[1])} · ${esc(t[0])}</div><div class="btn-row" style="margin-top:8px"><button class="btn sm" id="btnBoardAssign">Gán board</button><button class="btn ghost sm" id="btnBoardSkip">Bỏ qua</button></div></div>`;
+  return cur ? `<div class="help" style="margin-top:6px">Board 4G đã gán: <b class="mono">${esc(cur)}</b> · quét board này là ra tủ ngay.</div>` : `<div class="help" style="margin-top:6px">Chưa gán board 4G. Bấm nút quét ở ô tìm kiếm và quét mã trên board, rồi chọn tủ để gán.</div>`;
+}
+function slBoardWire(t, again){
+  const a = $("btnBoardAssign"), s = $("btnBoardSkip");
+  if (a) a.onclick = () => { const id = slPendingBoard; const b = slBoards(); if (b[id] && b[id] !== t[0]) slTuSave(b[id], {client:""}); slTuSave(t[0], {client:id}); slPendingBoard = null; toast(`Đã gán board ${id} cho ${t[1]}`, "ok"); slBoardRender(); again(); };
+  if (s) s.onclick = () => { slPendingBoard = null; again(); };
+}
 function slPickerApply(){
   const inp = $("slCode"), sug = $("slSug"), v = inp.value.trim();
-  const exact = SL_BY_CODE[v.toUpperCase()] || (/^\d{5,7}$/.test(v) ? SL.find(r => r[12] === v) : null);
+  const bmap = slBoards(), exact = SL_BY_CODE[v.toUpperCase()] || (/^\d{5,7}$/.test(v) ? SL.find(r => r[12] === v) : null) || (bmap[v.toUpperCase()] ? SL_BY_CODE[bmap[v.toUpperCase()]] : null);
   const hits = exact ? [] : searchTu(v, SL_IDX);
   sug.innerHTML = hits.map(t => `<button type="button" class="sug-item" data-code="${esc(t[0])}"><b>${esc(t[1])}${t[2] && t[2] !== t[1] ? ` <span style="display:inline;color:var(--text-2);font-weight:500;font-size:12.5px">· ${esc(t[2])}</span>` : ""}</b><span class="mono">Mã tủ ${esc(t[12] || "?")} · ${esc(t[0])} · ${esc(t[11] || "thiết bị: trống")}${t[10] ? " · ⚠ cần kiểm tra" : ""}</span><small>${esc([t[4], t[5], t[6]].filter(Boolean).join(" · "))}</small></button>`).join("");
   sug.classList.toggle("hidden", !hits.length || document.activeElement !== inp);
-  if (!v){ $("slInfo").innerHTML = ""; $("slHelp").textContent = "Gõ tên tủ, tên đường hoặc mã SL… rồi chọn trong gợi ý để xem thông tin tủ."; return; }
+  if (!v){ if (!slPendingBoard) $("slInfo").innerHTML = ""; $("slHelp").textContent = slPendingBoard ? `Đang chờ chọn tủ để gán board ${slPendingBoard}.` : "Gõ tên tủ, tên đường, mã SL…, mã tủ, mã board, hoặc bấm nút quét."; return; }
   if (exact){
     $("slInfo").innerHTML = (exact[12] ? `<div class="cfg-card" style="margin-top:8px;border-color:var(--accent)"><div class="top"><div><div class="name">Chọn trong app Kết nối thông minh</div><div class="sub">Màn “Chọn tủ điều khiển” → chọn đúng dòng có mã này</div></div><div class="port mono">${esc(exact[12])}</div></div>
       <div class="btn-row" style="margin-top:8px"><button class="btn ghost sm" id="btnSlCopy">Sao chép mã tủ</button><a class="btn sm" href="${CITISYS_INTENT}" style="text-decoration:none">Mở app Kết nối thông minh</a></div></div>` : "")
       + tuCard(exact)
       + (SL.filter(r => r[1] === exact[1] || (exact[2] && r[2] === exact[2])).length > 1 ? hint("warn", "Có nhiều tủ trùng tên. Trong app Kết nối thông minh phải chọn theo <b>Mã tủ</b>, không chọn theo tên.") : "")
-      + hint("info", `Kiểm tra sau khi nạp: màn kết quả của app Kết nối thông minh phải ghi đúng <b>Mã tủ ${esc(exact[12] || "?")}</b> và <b>Mã PE ${esc(exact[8] || "?")}</b>.`);
+      + hint("info", `Kiểm tra sau khi nạp: màn kết quả của app Kết nối thông minh phải ghi đúng <b>Mã tủ ${esc(exact[12] || "?")}</b> và <b>Mã PE ${esc(exact[8] || "?")}</b>.`)
+      + slBoardBox(exact);
     $("slHelp").textContent = "";
+    slBoardWire(exact, slPickerApply);
     const cb = $("btnSlCopy"); if (cb) cb.onclick = async () => { try{ await navigator.clipboard.writeText(exact[12]); toast("Đã sao chép mã tủ " + exact[12], "ok"); }catch(e){ toast("Không sao chép được", "err"); } };
     return;
   }
   $("slInfo").innerHTML = ""; $("slHelp").innerHTML = hits.length ? "Chọn đúng tủ trong danh sách gợi ý." : `<span style="color:var(--err)">Không tìm thấy tủ Slight nào khớp.</span>`;
 }
 const CITISYS_PKG = "com.ketnoithongminh", CITISYS_PLAY = "https://play.google.com/store/apps/details?id=" + CITISYS_PKG;
-const CITISYS_INTENT = `intent://#Intent;package=${CITISYS_PKG};S.browser_fallback_url=${encodeURIComponent(CITISYS_PLAY)};end`;
+/* App Kết nối thông minh chỉ có màn chính (MAIN/LAUNCHER), không có liên kết mở từ web (BROWSABLE),
+   nên Chrome không mở thẳng app được. Cách chắc chắn: mở trang app trong CH Play → nút “Mở”. */
+const CITISYS_INTENT = `intent://details?id=${CITISYS_PKG}#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(CITISYS_PLAY)};end`;
 $("slCode").addEventListener("input", slPickerApply);
 $("slCode").addEventListener("focus", slPickerApply);
 $("slCode").addEventListener("blur", () => setTimeout(() => $("slSug").classList.add("hidden"), 200));
@@ -1859,11 +1910,18 @@ function renderSources(){
   $("ctrlSrcList").innerHTML = forCtrl.length ? forCtrl.map(srcCardHtml).join("") : `<div class="empty" style="padding:14px">Chưa gán nguồn nào cho bộ điều khiển</div>`;
   $("ctrlState").innerHTML = real.length
     ? hint("info", vendor === "sl"
-      ? `Đã có <b>${real.length}</b> nguồn: cấu hình SCADA (239 biến mỗi tủ, xem tab <b>Dữ liệu</b>) và phần mềm máy chủ Citisys Cabinet. Còn thiếu: tài liệu cổng nối và lệnh của bo trong tủ.`
+      ? `<b>Dùng được một phần.</b> Bộ điều khiển Slight được đọc/điều khiển từ <b>trung tâm</b> (Citisys Cabinet + Kepware) và xem tại tủ bằng <b>app Kết nối thông minh</b>. App này tra cứu và giải mã dữ liệu; chưa đọc thẳng bo bằng cáp vì chưa có tài liệu cổng và lệnh của bo.`
       : `Đã gán <b>${real.length}</b> nguồn cho bộ điều khiển ${VEND[vendor].short}. Gửi các file này cho mình để viết phần đọc/nạp riêng cho bộ điều khiển.`)
     : hint("warn", vendor === "sl"
       ? `Chưa có phần mềm hoặc tài liệu của bộ điều khiển <b>Slighting</b>. Khi có file, bấm <b>+ Thêm nguồn</b> để ghi lại.`
       : `Chưa có phần mềm hoặc tài liệu của bộ điều khiển. Bộ tài liệu Minh Sáng đã nhận (Trang 1–6) chỉ dành cho <b>Modem KNTT</b>. Khi có file, bấm <b>+ Thêm nguồn</b> để ghi lại.`);
+  $("ctrlCap").innerHTML = vendor === "sl" ? `<div class="sec-title">Dùng được ngay với tủ Slight</div><div class="card">
+      <div class="ov-row"><span class="k">✓ Xem trạng thái PLC · PM · LC tại tủ</span><span class="v" style="font-weight:500">app Kết nối thông minh → Danh sách tủ gần bạn</span></div>
+      <div class="ov-row"><span class="k">✓ Tra 239 biến, mã lỗi, địa chỉ D/M</span><span class="v" style="font-weight:500">tab Dữ liệu</span></div>
+      <div class="ov-row"><span class="k">✓ Giải mã giá trị đọc trên SCADA</span><span class="v" style="font-weight:500">tab Dữ liệu → bấm vào biến</span></div>
+      <div class="ov-row"><span class="k">✓ Kênh, Device, vùng D/M của tủ</span><span class="v" style="font-weight:500">Modem KNTT → Cài đặt tủ</span></div>
+      <div class="ov-row"><span class="k">✗ Đọc / nạp trực tiếp bo trong tủ bằng cáp</span><span class="v" style="font-weight:500">chưa có tài liệu cổng và lệnh của bo</span></div>
+      <a class="btn ghost sm" href="${CITISYS_INTENT}" style="text-decoration:none;margin-top:10px">Mở app Kết nối thông minh</a></div>` : "";
   if (vendor === "sl"){
     const fm = all.filter(s => ["modem","both"].includes(assignOf(s))), rm = fm.filter(s => s.id !== "sl-thongke" && (!s.placeholder || (s.files && s.files !== "(chưa có)")));
     $("slSrcCount").textContent = rm.length ? rm.length + " nguồn" : "Chưa có";
@@ -1929,6 +1987,7 @@ $("btnCtrlTerm").onclick = () => showTab("probe");
 $("btnSlAddSrc").onclick = () => addOrEditSource(null);
 $("btnSlTerm").onclick = () => showTab("term");
 $("btnCitisys").href = CITISYS_INTENT;
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="intent://details?id=com.ketnoithongminh"]'); if (a && !store.get("citisysTip", false)){ store.set("citisysTip", true); toast("Đang mở CH Play: bấm nút “Mở” để vào app Kết nối thông minh", "ok"); } });
 $("btnSlSetup").onclick = () => showTab("slsetup");
 const ctrlNotesKey = () => vendor === "sl" ? "ctrlNotes_sl" : "ctrlNotes";
 $("ctrlNotes").addEventListener("input", () => store.set(ctrlNotesKey(), $("ctrlNotes").value));
@@ -2406,6 +2465,78 @@ const probeText = () => `== Dò bộ điều khiển ${new Date().toLocaleString
 $("btnProbeNote").onclick = () => { if (!probeLog.length) return toast("Chưa có kết quả dò"); $("ctrlNotes").value = ($("ctrlNotes").value ? $("ctrlNotes").value + "\n\n" : "") + probeText(); store.set(ctrlNotesKey(), $("ctrlNotes").value); toast("Đã lưu vào Sổ tay", "ok"); };
 $("btnProbeCopy").onclick = async () => { if (!probeLog.length) return toast("Chưa có kết quả dò"); try{ await navigator.clipboard.writeText(probeText()); toast("Đã sao chép – dán gửi qua Zalo/chat", "ok"); }catch(e){ toast("Không sao chép được", "err"); } };
 
+/* ============ Quét mã trên thiết bị (QR / mã vạch) → tủ nào ============
+   Dùng BarcodeDetector có sẵn trong Chrome Android, không cần mạng. */
+let scanStream = null, scanTimer = null, scanCb = null, scanTrack = null;
+async function scanDetector(){
+  if (!("BarcodeDetector" in window)) return null;
+  let f = ["qr_code","code_128","code_39","data_matrix","ean_13","itf","codabar","pdf417","aztec"];
+  try{ const sup = await BarcodeDetector.getSupportedFormats(); f = f.filter(x => sup.includes(x)); }catch(_){}
+  return new BarcodeDetector({formats: f});
+}
+async function openScanner(cb){
+  scanCb = cb; openScrim($("scanDlg")); $("scanStatus").textContent = "Đang mở camera…";
+  const det = await scanDetector();
+  if (!det){ $("scanStatus").innerHTML = "Trình duyệt này chưa hỗ trợ đọc mã. Dùng <b>Chrome trên Android</b>, hoặc gõ mã vào ô tìm kiếm."; return; }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1280}}, audio:false});
+    const v = $("scanVideo"); v.srcObject = scanStream; await v.play();
+    scanTrack = scanStream.getVideoTracks()[0];
+    try{ if (scanTrack.getCapabilities && scanTrack.getCapabilities().torch) $("scanTorch").hidden = false; }catch(_){}
+    $("scanStatus").textContent = "Đưa mã QR / mã vạch vào khung…";
+    const tick = async () => {
+      if (!scanStream) return;
+      try{ const r = await det.detect(v); if (r && r.length){ const txt = r[0].rawValue; if (navigator.vibrate) navigator.vibrate(60); closeScanner(); scanCb && scanCb(txt); return; } }catch(_){}
+      scanTimer = setTimeout(tick, 220);
+    };
+    tick();
+  }catch(e){ $("scanStatus").innerHTML = "Không mở được camera (" + esc(e.message || e.name) + "). Cho phép quyền Camera, hoặc bấm <b>Chọn ảnh có mã</b>."; }
+}
+function closeScanner(){
+  clearTimeout(scanTimer); scanTimer = null;
+  if (scanStream){ scanStream.getTracks().forEach(t => t.stop()); scanStream = null; scanTrack = null; }
+  $("scanTorch").hidden = true; closeScrim($("scanDlg"));
+}
+$("scanClose").onclick = closeScanner;
+$("scanDlg").addEventListener("click", e => { if (e.target.id === "scanDlg") closeScanner(); });
+$("scanTorch").onclick = async () => { try{ const on = !$("scanTorch").classList.contains("on"); await scanTrack.applyConstraints({advanced:[{torch:on}]}); $("scanTorch").classList.toggle("on", on); $("scanTorch").textContent = on ? "Tắt đèn" : "Bật đèn"; }catch(_){} };
+$("scanFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const det = await scanDetector(); if (!det){ $("scanStatus").textContent = "Trình duyệt chưa hỗ trợ đọc mã."; return; }
+  try{ const bmp = await createImageBitmap(f); const r = await det.detect(bmp); if (r && r.length){ const txt = r[0].rawValue; closeScanner(); scanCb && scanCb(txt); } else $("scanStatus").textContent = "Không thấy mã trong ảnh. Chụp gần và rõ hơn."; }
+  catch(err){ $("scanStatus").textContent = "Không đọc được ảnh: " + err.message; }
+};
+/* Từ nội dung quét → tủ Slight: mã SL…, mã tủ 6 số, mã PE, mã quản lý T770…, hoặc mã board (Client ID) đã gán */
+const slBoards = () => { const a = store.get("slTu", {}), m = {}; for (const k in a) if (a[k].client) m[a[k].client.toUpperCase()] = k; return m; };
+function slResolve(raw){
+  const t = String(raw || "").toUpperCase();
+  let m = /SL\s*(\d{3})[.,\s]?(\d{2})/.exec(t); if (m && SL_BY_CODE["SL" + m[1] + "." + m[2]]) return {tu: SL_BY_CODE["SL" + m[1] + "." + m[2]], by:"mã kết nối"};
+  m = /PE\d{8,12}/.exec(t); if (m){ const r = SL.find(x => x[8] === m[0]); if (r) return {tu:r, by:"mã PE"}; }
+  m = /T\d{3}\.\d{5}\.\d{3}/.exec(t); if (m){ const r = SL.find(x => x[13] === m[0]); if (r) return {tu:r, by:"mã quản lý"}; }
+  const b = slBoards(), clean = t.replace(/[^A-Z0-9]/g, "");
+  for (const id in b) if (clean === id.replace(/[^A-Z0-9]/g, "") || (id.length >= 6 && clean.includes(id.replace(/[^A-Z0-9]/g, "")))) return {tu: SL_BY_CODE[b[id]], by:"mã board", board:id};
+  for (const n of t.match(/\b\d{6}\b/g) || []){ const r = SL.find(x => x[12] === n); if (r) return {tu:r, by:"mã tủ"}; }
+  // không khớp tủ nào → coi là mã board chưa gán
+  const bid = (/\b[A-Z]{1,3}\d{5,10}\b/.exec(t) || [clean.slice(0, 24)])[0];
+  return {tu:null, board: bid, raw: String(raw)};
+}
+let slPendingBoard = null;
+function slScanResult(target, raw){
+  const r = slResolve(raw);
+  if (r.tu){
+    slPendingBoard = null;
+    $(target).value = r.tu[0]; $(target).dispatchEvent(new Event("input"));
+    toast(`Quét được ${r.by}${r.board ? " " + r.board : ""} → ${r.tu[1]} (${r.tu[0]})`, "ok");
+    return;
+  }
+  slPendingBoard = r.board || null;
+  $(target).value = ""; $(target).dispatchEvent(new Event("input")); $(target).focus();
+  const msg = `Mã <b class="mono">${esc(r.raw)}</b> chưa khớp tủ nào.${slPendingBoard ? ` Nếu đây là <b>mã board 4G</b>, hãy tìm và chọn tủ đang lắp board này: app sẽ <b>gán board <span class="mono">${esc(slPendingBoard)}</span></b> cho tủ đó để lần sau quét là ra ngay.` : ""}`;
+  if (target === "slCode"){ $("slInfo").innerHTML = hint("warn", msg); }
+  else { $("ssHelp").innerHTML = msg; }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-scan]"); if (!b) return; e.preventDefault(); const tg = b.dataset.scan; openScanner(txt => slScanResult(tg, txt)); });
+
 /* ============ Slight: cài đặt tủ trên Citisys Cabinet + Kepware ============
    Theo “Huong dan slighting citisys” và “Huong dan Kepware OPC Server”:
    Mã kết nối SLXYZ.NB → Smart HCM ID / kênh Kepware = SLXYZ, Order = Device = NB (1–20).
@@ -2421,7 +2552,7 @@ function ssInit(){
   ["slDns","slTz","slIp"].forEach(id => $(id).addEventListener("input", () => { slSetCfg({dns:$("slDns").value.trim(), tz:$("slTz").value.trim(), ip:$("slIp").value.trim()}); ssRender(); }));
   const inp = $("ssCode"), sug = $("ssSug");
   const apply = () => {
-    const v = inp.value.trim(), ex = SL_BY_CODE[v.toUpperCase()] || (/^\d{5,7}$/.test(v) ? SL.find(r => r[12] === v) : null);
+    const v = inp.value.trim(), bm = slBoards(), ex = SL_BY_CODE[v.toUpperCase()] || (/^\d{5,7}$/.test(v) ? SL.find(r => r[12] === v) : null) || (bm[v.toUpperCase()] ? SL_BY_CODE[bm[v.toUpperCase()]] : null);
     const hits = ex ? [] : searchTu(v, SL_IDX);
     sug.innerHTML = hits.map(t => `<button type="button" class="sug-item" data-code="${esc(t[0])}"><b>${esc(t[1])}${t[2] && t[2] !== t[1] ? ` <span style="display:inline;color:var(--text-2);font-weight:500;font-size:12.5px">· ${esc(t[2])}</span>` : ""}</b><span class="mono">${esc(t[0])} · Mã tủ ${esc(t[12] || "?")}</span><small>${esc([t[4], t[5], t[6]].filter(Boolean).join(" · "))}</small></button>`).join("");
     sug.classList.toggle("hidden", !hits.length || document.activeElement !== inp);
@@ -2431,7 +2562,7 @@ function ssInit(){
   inp.addEventListener("blur", () => setTimeout(() => sug.classList.add("hidden"), 200));
   sug.addEventListener("mousedown", e => e.preventDefault());
   sug.addEventListener("click", e => { const b = e.target.closest(".sug-item"); if (!b) return; inp.value = b.dataset.code; sug.classList.add("hidden"); apply(); inp.blur(); });
-  $("ssClient").addEventListener("input", () => { if (ssCur){ slTuSave(ssCur[0], {client:$("ssClient").value.trim().toUpperCase()}); ssRender(); } });
+  $("ssClient").addEventListener("input", () => { if (ssCur){ slTuSave(ssCur[0], {client:$("ssClient").value.trim().toUpperCase()}); ssRender(); slBoardRender(); } });
   ["ssZ1","ssZ2"].forEach(id => $(id).addEventListener("input", () => { if (ssCur){ slTuSave(ssCur[0], {z1:$("ssZ1").value.trim(), z2:$("ssZ2").value.trim()}); ssRender(); } }));
   $("ssPort").addEventListener("input", () => { if (!ssCur) return; const p = slParse(ssCur[0]); const m = store.get("slChPort", {}); m[p.ch] = $("ssPort").value.trim(); store.set("slChPort", m); ssRender(); });
   $("ssOut").addEventListener("click", async e => { const b = e.target.closest("[data-cp]"); if (!b) return; try{ await navigator.clipboard.writeText(b.dataset.cp); toast("Đã sao chép: " + b.dataset.cp, "ok"); }catch(_){ toast("Không sao chép được", "err"); } });
@@ -2444,6 +2575,7 @@ function ssPick(t, v){
   if (!p){ $("ssHelp").innerHTML = `<span style="color:var(--err)">Mã kết nối <b>${esc(t[0])}</b> không có dạng SLXYZ.NB (NB 01–20), nên không tự tính được. Hỏi trung tâm kênh và Order của tủ này.</span>`; $("ssTu").innerHTML = tuCard(t); $("ssOut").innerHTML = ""; return; }
   $("ssHelp").innerHTML = `${esc(t[0])} → kênh <b class="mono">${p.ch}</b>, Order / Device <b class="mono">${String(p.ord).padStart(2,"0")}</b>`;
   $("ssTu").innerHTML = tuCard(t);
+  if (slPendingBoard){ const b = slBoards(); if (b[slPendingBoard] && b[slPendingBoard] !== t[0]) slTuSave(b[slPendingBoard], {client:""}); slTuSave(t[0], {client:slPendingBoard}); toast(`Đã điền Client ID ${slPendingBoard} vừa quét`, "ok"); slPendingBoard = null; slBoardRender(); }
   const sv = slTuGet(t[0]); $("ssClient").value = sv.client || ""; $("ssZ1").value = sv.z1 || ""; $("ssZ2").value = sv.z2 || "";
   $("ssPort").value = slChPort(p.ch);
   ssRender();
@@ -2514,13 +2646,53 @@ function slTagsInit(){
   $("slErrCodes").innerHTML = `<div class="help" style="font-weight:700;margin:0 0 4px">Mã lỗi tủ (D39)</div>` + e1.map((t, i) => `<div class="ov-row"><span class="k mono">${i}</span><span class="v">${t}</span></div>`).join("")
     + `<div class="help" style="font-weight:700;margin:12px 0 4px">Mã lỗi đồng hồ điện (D156)</div>` + pm.map(([n, t]) => `<div class="ov-row"><span class="k mono">${n}</span><span class="v" style="font-weight:500">${esc(t)}</span></div>`).join("");
   ["slSlot","slGrp"].forEach(id => $(id).onchange = slTagsRender); $("slTagQ").oninput = slTagsRender;
+  $("slTagList").addEventListener("click", e => { const r = e.target.closest("[data-tag]"); if (r) slTagOpen(r.dataset.tag); });
   slTagsRender();
+}
+/* Giải mã 1 giá trị đọc trên SCADA theo mô tả biến */
+function slOpts(d){
+  const o = {}, re = /(?:^|[\s(,])(\d{1,2})\s*:\s*([^:()]*?)(?=\s*,?\s*\d{1,2}\s*:|\)|$)/g; let m;
+  while ((m = re.exec(d))) if (m[2].trim() && !(m[1] in o)) o[m[1]] = m[2].replace(/[,.…\s]+$/, "").trim();
+  return o;
+}
+function slDecode(t, raw){
+  const name = t[0], d = t[4] || "", v = String(raw).trim();
+  if (v === "") return "";
+  if (t[2] === 0) return `Chuỗi: <b class="mono">${esc(v)}</b>` + (name === "1_53_GPS" ? `<br>2 ký tự cuối <b class="mono">${esc(v.slice(-2))}</b>: ${v.slice(-2) === "00" ? "tọa độ tủ" : "đèn số " + (+v.slice(-2))}` : "");
+  const n = Number(v); if (!Number.isFinite(n)) return `<span style="color:var(--err)">Nhập số</span>`;
+  const op = slOpts(d);
+  if (t[2] === 1){ const k = n ? "1" : "0"; return `<b>${k}</b> → ${esc(op[k] || (n ? "BẬT / có (1)" : "TẮT / không (0)"))}`; }
+  if (t[2] === 8) return `<b>${n}</b> ${esc((/\(([^)]+)\)\s*$/.exec(d) || [,""])[1])}`;
+  const w = n & 0xFFFF;
+  if (name === "1_29_ERR_CODE") return `<b>${n}</b> → ${["Không lỗi","Mất kết nối ZEN","Điện áp","Thời gian","Mất điện lưới","Mất điện contactor"][n] || "mã lạ"}`;
+  if (name === "2_47_ERR_CODE_PM"){ if (!n) return "<b>0</b> → Không lỗi"; const e = SL_TAGS.find(x => new RegExp("Ma loi ?= ?" + n + "\\)", "i").test(x[4])); return `<b>${n}</b> → ${e ? esc(e[4].replace(/\s*\(Ma loi.*$/i, "").replace(/qua ap/i, /_LO_V/.test(e[0]) ? "thap ap" : "qua ap")) : "mã lạ"}`; }
+  if (op[String(n)] && !/^1_0[3]|^1_25_DOW/.test(name)) return `<b>${n}</b> → ${esc(op[String(n)])}`;
+  if (/^1_0[3]|^1_25_DOW/.test(name)) return `<b>${n}</b> → ${["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"][n] || "?"}`;
+  let m = /(?:CONNECT|LAMP_OFF)_(\d+)_(\d+)/.exec(name);
+  if (m){ const from = +m[1] + 1, on = [], off = []; for (let i = 0; i < 16; i++) ((w >> i) & 1 ? on : off).push(from + i);
+    return name.includes("CONNECT") ? `Đèn <b>có kết nối</b>: ${on.join(", ") || "không"}<br>Đèn <b>mất kết nối</b>: ${off.join(", ") || "không"}` : `Đèn <b>đang tắt</b>: ${on.join(", ") || "không"}`; }
+  m = /GROUP_(\d+)_(\d+)/.exec(name);
+  if (m){ const from = +m[1] + 1; return Array.from({length:8}, (_, i) => `Đèn ${from + i}: nhóm <b>${(w >> (2 * i)) & 3}</b>`).join(" · "); }
+  m = /^3_\d+_I_(\d+)_(\d+)/.exec(name);
+  if (m) return `Đèn ${+m[1] + 1}: <b>${w & 0xFF}</b> · Đèn ${+m[2] + 1}: <b>${w >> 8}</b> (đơn vị theo bo dim)`;
+  return `<b>${n}</b>${/^3_\d+_PER_/.test(name) ? " %" : /WAVE/.test(name) ? ` / 31 (${n >= 20 ? "mạnh" : n >= 10 ? "trung bình" : "yếu"})` : ""}`;
+}
+async function slTagOpen(name){
+  const t = SL_TAGS.find(x => x[0] === name); if (!t) return;
+  const slot = +$("slSlot").value || 1;
+  const p = dialog({title: t[0], html: `<dl class="kv" style="margin-top:0"><dt>Địa chỉ (Device ${String(slot).padStart(2,"0")})</dt><dd>${esc(slShift(t[1], slot))}</dd><dt>Kiểu</dt><dd style="font-family:inherit">${SL_TYPE[t[2]]}${t[3] ? " · cài đặt" : " · chỉ đọc"}</dd></dl>
+    <div class="ev" style="margin-top:8px">${esc(t[4] || "")}</div>
+    <div class="field" style="margin:12px 0 0"><label>Giá trị đọc được trên SCADA / Kepware</label><input id="slDecIn" class="mono" ${t[2] === 0 ? "" : 'inputmode="decimal"'} placeholder="vd: ${t[2] === 1 ? "1" : t[2] === 8 ? "220.5" : "3"}"></div>
+    <div id="slDecOut" style="margin-top:8px;font-size:14px;line-height:1.5"></div>`, actions:[{text:"Đóng", value:null}]});
+  $("slDecIn").addEventListener("input", () => { $("slDecOut").innerHTML = slDecode(t, $("slDecIn").value); });
+  setTimeout(() => $("slDecIn").focus(), 100);
+  await p;
 }
 function slTagsRender(){
   const slot = +$("slSlot").value || 1, g = $("slGrp").value, q = unaccent($("slTagQ").value.trim().toLowerCase());
   const list = SL_TAGS.filter(t => (!g || (g === "x" ? !/^\d_/.test(t[0]) : t[0].startsWith(g + "_"))) && (!q || unaccent((t[0] + " " + t[1] + " " + slShift(t[1], slot) + " " + t[4]).toLowerCase()).includes(q)));
   $("slTagCount").textContent = `${list.length} / ${SL_TAGS.length} biến · Device ${String(slot).padStart(2,"0")}`;
-  $("slTagList").innerHTML = list.map(t => `<div class="tagrow"><span class="ad">${esc(slShift(t[1], slot))}</span><span class="nm">${esc(t[0])}</span><span class="ds">${esc(t[4] || "")} <span class="ty">· ${SL_TYPE[t[2]] || t[2]}${t[3] ? " · cài đặt" : " · chỉ đọc"}</span></span></div>`).join("") || `<div class="empty" style="padding:14px">Không có biến nào khớp</div>`;
+  $("slTagList").innerHTML = list.map(t => `<div class="tagrow" data-tag="${esc(t[0])}" style="cursor:pointer"><span class="ad">${esc(slShift(t[1], slot))}</span><span class="nm">${esc(t[0])}</span><span class="ds">${esc(t[4] || "")} <span class="ty">· ${SL_TYPE[t[2]] || t[2]}${t[3] ? " · cài đặt" : " · chỉ đọc"}</span></span></div>`).join("") || `<div class="empty" style="padding:14px">Không có biến nào khớp</div>`;
 }
 
 /* ============ Chế độ thiết bị ============ */
@@ -2569,7 +2741,7 @@ window.addEventListener("popstate", () => { closeHelp(); if ($("dlg").classList.
 
 ["baud","eol"].forEach(id => { const v = store.get("opt_"+id, null); if (v != null) $(id).value = v; $(id).addEventListener("change", () => store.set("opt_"+id, $(id).value)); });
 const ls = store.get("lastSource", null); if (ls && ls.cfg) setSource(ls.cfg, ls.name);
-buildTuIndex(); tuSyncText(); slInit(); slTagsInit(); ssInit(); renderLib(); refreshButtons(); mode = store.get("mode", "modem"); setVendor(vendor, true);
+buildTuIndex(); tuSyncText(); slInit(); slTagsInit(); ssInit(); slBoardRender(); renderLib(); refreshButtons(); mode = store.get("mode", "modem"); setVendor(vendor, true);
 
 if (!("usb" in navigator) && !("serial" in navigator)){
   const w = $("nosupport"); w.classList.add("show");
