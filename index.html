@@ -252,6 +252,15 @@ nav button.active::after{transform:rotate(-45deg) scale(1)}
 .slots div b{display:block;font-size:12.5px;color:var(--text)}
 .slots div.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
 .slots div.free{border-style:dashed;opacity:.6}
+.dgmap{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dgb{border:1.5px solid var(--border);border-radius:11px;padding:8px 9px;display:flex;flex-direction:column;gap:2px;position:relative;background:var(--surface)}
+.dgb b{font-size:12.5px}.dgb small{font-size:11px;color:var(--text-2);line-height:1.35}
+.dgb i{font-style:normal;font-size:10.5px;font-weight:800;align-self:flex-start;margin-top:3px;padding:1px 7px;border-radius:999px;background:var(--border);color:var(--text-2)}
+.dgb-ok{border-color:var(--done)}.dgb-ok i{background:var(--done);color:#fff}
+.dgb-bad{border-color:var(--err);background:color-mix(in srgb,var(--err) 8%,var(--surface))}.dgb-bad i{background:var(--err);color:#fff}
+.dgb-warn{border-color:#d89b00}.dgb-warn i{background:#d89b00;color:#fff}
+.dg-entry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:14px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--text)}
+.dg-entry b{display:block;font-size:14.5px}.dg-entry small{color:var(--text-2);font-size:12px}
 .vend-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;letter-spacing:.3px;margin-right:5px;vertical-align:1px}
 .src-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer}
 .src-card:active{background:var(--surface-2)}
@@ -363,6 +372,7 @@ details.adv summary::-webkit-details-marker{display:none}
 
     <!-- ========== SAO CHÉP ========== -->
     <section class="view active" id="view-clone">
+      <button class="dg-entry" data-dgopen><span style="font-size:22px">🩺</span><span><b>Kiểm tra tổng thể</b><small>Modem hay bộ điều khiển hư, hư ở khối nào trên board</small></span></button>
       <div class="card">
         <div class="step-head">
           <span class="step-no old">1</span>
@@ -471,6 +481,30 @@ details.adv summary::-webkit-details-marker{display:none}
       </div>
     </section>
 
+    <!-- ========== KIỂM TRA TỔNG THỂ ========== -->
+    <section class="view" id="view-diag">
+      <div class="hint info"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-info"/></svg><div>Kiểm tra lần lượt <b>modem</b> (cáp RS232) rồi <b>bộ điều khiển</b> (ST‑Link). App chỉ <b>đọc</b>, không ghi gì vào thiết bị. Ô đỏ là khối hư hoặc lỗi trên board.</div></div>
+      <div class="sec-title">1 · Modem KNTT</div>
+      <div class="card">
+        <div class="field"><label>Mã tủ (không bắt buộc, để so cấu hình)</label><input id="dgCode" class="mono" placeholder="vd: T002.02, TM158.03" autocapitalize="characters" spellcheck="false"><div class="help" id="dgCodeHelp">Không bắt buộc. Nhập mã tủ để app so cấu hình modem với mã tủ.</div></div>
+        <div class="help" style="margin-top:0">Cắm cáp USB‑C → RS232 vào modem (như khi cài), cấp nguồn modem.</div>
+        <button class="btn" id="btnDgModem">Kiểm tra modem</button>
+        <ul class="timeline" id="dgModemSteps"></ul>
+        <div id="dgModemMap" style="margin-top:10px"></div>
+      </div>
+      <div class="sec-title">2 · Bộ điều khiển (bo CONNECT‑232‑485)</div>
+      <div class="card">
+        <div class="help" style="margin-top:0">Rút cáp RS232, cắm <b>ST‑Link V2</b> qua OTG, 4 dây GND · SWDIO (46) · SWCLK (49) · RST (7), bo có nguồn 12 V. App khởi động lại bo một lần trong lúc kiểm tra.</div>
+        <label class="chk" style="margin:6px 0 10px"><input type="checkbox" id="dgInTu" checked>Bo đang lắp trong tủ, có nối modem và LOGO!</label>
+        <button class="btn" id="btnDgCtrl">Kiểm tra bộ điều khiển</button>
+        <ul class="timeline" id="dgCtrlSteps"></ul>
+        <div id="dgCtrlMap" style="margin-top:10px"></div>
+      </div>
+      <div class="sec-title">Kết luận</div>
+      <div class="card" id="dgVerdictCard"><div id="dgVerdict"></div>
+        <div class="help" style="margin-top:8px">Cách phân biệt nhanh: <b>modem trả lời menu, cấu hình đúng</b> mà tủ vẫn mất kết nối → xem SIM/ăng‑ten rồi đến bộ điều khiển. <b>Modem không trả lời</b> → lỗi ở modem (nguồn, cổng RS232, vi xử lý) hoặc cáp. <b>Bộ điều khiển</b> có ô đỏ → sửa khối đó hoặc thay bo rồi nạp ở mục Chép bo.</div></div>
+    </section>
+
     <!-- ========== SLIGHT: MODEM KNTT ========== -->
     <section class="view" id="view-slmodem">
       <div class="card">
@@ -568,6 +602,7 @@ details.adv summary::-webkit-details-marker{display:none}
 
     <!-- ========== BỘ ĐIỀU KHIỂN: TỔNG QUAN ========== -->
     <section class="view" id="view-ctrl">
+      <div class="tmt-only"><button class="dg-entry" data-dgopen><span style="font-size:22px">🩺</span><span><b>Kiểm tra tổng thể</b><small>Modem hay bộ điều khiển hư, hư ở khối nào trên board</small></span></button></div>
       <div class="card">
         <div class="step-head">
           <span class="step-no" style="background:var(--info)"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chip"/></svg></span>
@@ -861,6 +896,7 @@ details.adv summary::-webkit-details-marker{display:none}
     <li>Password: <code>T</code> + 4 số cuối port.</li>
     <li>Ví dụ: port <b>19981</b> → <code>hcm99.lirecon.com</code>, <code>T9981</code>.</li>
     <li><b>Minh Sáng và Thiên Minh làm giống hệt nhau</b>, chỉ khác tiền tố mã tủ: <code>T…</code> là Minh Sáng, <code>TM…</code> là Thiên Minh. Ví dụ <b>TM158.03</b> (Phú Mỹ nối dài, Bình Thạnh) → Port <b>11583</b>, <code>hcm15.lirecon.com</code>, password <code>T1583</code>.</li>
+    <li><b>🩺 Kiểm tra tổng thể</b> (nút ở đầu trang Sao chép và Bộ điều khiển TT): kiểm modem bằng cáp RS232 và bộ điều khiển bằng ST‑Link, tô đỏ khối hư trên board (nguồn, chip, thạch anh, chương trình, từng cổng nối tiếp kèm số chân chip).</li>
     <li><b>Từ mã tủ</b> trên phần mềm tổng quát dạng <code>TXYM.NB</code> / <code>TMXYM.NB</code>: Port = <code>1XYAB</code> với <b>A = M + N</b>. Ví dụ <b>T002.02</b> (Đăng Hưng, Q1) → Port <b>10022</b>, <code>hcm00.lirecon.com</code>, password <code>T0022</code>. Khi M + N ≥ 10 (vd T008.20) app tính đúng theo List: Port = 10000 + XY×100 + M×10 + NB → <b>10100</b>.</li>
     <li><b>Chọn tủ:</b> ô "Chọn tủ" có sẵn danh sách tủ Minh Sáng (T…) và Thiên Minh (TM…) lấy từ <b>app Thống Kê</b>. Gõ vài chữ tên tủ, tên đường hoặc mã tủ (có dấu hay không dấu đều được) rồi chọn trong gợi ý. Bấm <b>Cập nhật từ app Thống Kê</b> để lấy danh sách mới nhất (cần mạng).</li>
     <li>List có chương trình trên máy chủ: <code>00 01 02 35 52 77 97 98 99</code> (file LL.exe). Port dạng <code>4xxxx</code> dùng cầu nối riêng (40000…40998.exe), server nhập theo trung tâm cấp.</li>
@@ -2629,6 +2665,162 @@ $("swdSaved").addEventListener("click", e => {
   if (x && confirm("Xóa bản sao " + a[+x.dataset.swddel].name + "?")){ a.splice(+x.dataset.swddel, 1); swdSaved.save(a); swdSrcRender(); }
 });
 swdSrcRender();
+/* ============ Kiểm tra tổng thể: modem KNTT (cáp RS232) + bộ điều khiển (ST‑Link) → báo khối hư trên board ============
+   Bộ điều khiển CONNECT‑232‑485 (STM32F103RC), theo phân tích chương trình gốc:
+   – Khởi động: bật thạch anh ngoài (HSE 8 MHz) → PLL ×9 = 72 MHz. Thạch anh hỏng: chip chạy 8 MHz nội, sai tốc độ cổng.
+   – 5 cổng nối tiếp, chỉ số bộ đệm nhận ở RAM 0x200002B0: +0 USART2, +4 USART1, +8 USART3, +C UART4, +10 UART5.
+   – USART1: PLC Siemens LOGO! (giao thức S7) 4800 → 115200; USART2 9600; USART3 115200 (khung 32 byte); UART4, UART5 9600. */
+const DG_UARTS = [
+  {k:"USART1", base:0x40013800, idx:4,  baud:"115200 (lúc đầu 4800)", role:"PLC LOGO! (S7)", pins:m => (m & 4) ? "58/59 (PB6/PB7)" : "42/43 (PA9/PA10)"},
+  {k:"USART2", base:0x40004400, idx:0,  baud:"9600", role:"cổng 9600", pins:() => "16/17 (PA2/PA3)"},
+  {k:"USART3", base:0x40004800, idx:8,  baud:"115200", role:"khung lệnh 32 byte", pins:m => ((m >> 4) & 3) === 1 ? "51/52 (PC10/PC11)" : "29/30 (PB10/PB11)"},
+  {k:"UART4",  base:0x40004C00, idx:12, baud:"9600", role:"cổng 9600", pins:() => "51/52 (PC10/PC11)"},
+  {k:"UART5",  base:0x40005000, idx:16, baud:"9600", role:"gửi chữ start/active…", pins:() => "53/54 (PC12/PD2)"}];
+const dgState = {modem:{}, ctrl:{}};
+const DG_COL = {ok:"var(--done)", bad:"var(--err)", warn:"var(--warn,#d89b00)", na:"var(--text-2)"};
+function dgBlock(id, title, sub, st){ const s = st || "na"; return `<div class="dgb dgb-${s}" data-dg="${id}"><b>${title}</b><small>${sub || ""}</small><i>${({ok:"Tốt", bad:"Hư / lỗi", warn:"Cần xem", na:"Chưa kiểm", idle:"Bật, chưa có dữ liệu"})[s]}</i></div>`; }
+function dgRender(){
+  const m = dgState.modem, c = dgState.ctrl;
+  $("dgModemMap").innerHTML = `<div class="dgmap">${dgBlock("m-pwr", "Nguồn modem", "đèn nguồn", m.pwr)}${dgBlock("m-rs", "Cổng RS232", "đầu DB9 · IC RS232", m.rs)}${dgBlock("m-mcu", "Vi xử lý / menu", "trả lời lệnh hi", m.mcu)}${dgBlock("m-cfg", "Cấu hình", "server · port · password", m.cfg)}${dgBlock("m-net", "4G · SIM · ăng‑ten", "xem đèn, hỏi trung tâm", m.net)}</div>`;
+  const u = c.uart || {};
+  $("dgCtrlMap").innerHTML = `<div class="dgmap">${dgBlock("c-pwr", "Nguồn bo", "DC IN → ổn áp 3,3 V", c.pwr)}${dgBlock("c-swd", "4 lỗ nạp", "GND · 46 · 49 · 7", c.swd)}${dgBlock("c-mcu", "Chip STM32F103RC", "lõi · RAM", c.mcu)}${dgBlock("c-xtal", "Thạch anh 8 MHz", "cạnh chân 5–6 của chip", c.xtal)}${dgBlock("c-fw", "Chương trình", "flash 256 KB", c.fw)}${dgBlock("c-run", "Chạy chương trình", "vòng lặp chính", c.run)}</div>
+    <div class="help" style="margin:10px 0 4px;font-weight:700">5 cổng nối tiếp của chip → IC chuyển đổi → cổng 1–4 trên bo</div>
+    <div class="dgmap">${DG_UARTS.map(x => { const r = u[x.k] || {}; return dgBlock("c-" + x.k, x.k + " · " + x.role, "chân chip " + (r.pins || x.pins(0)) + " · " + x.baud + (r.note ? "<br>" + r.note : ""), r.st); }).join("")}</div>`;
+  const out = []; const add = (s, t) => out.push(`<li class="${s}">${t}</li>`);
+  if (m.verdict) add(m.verdictSt, m.verdict);
+  if (c.verdict) add(c.verdictSt, c.verdict);
+  $("dgVerdict").innerHTML = out.length ? `<ul class="timeline">${out.join("")}</ul>` : "";
+}
+function dgExpect(){ const r = parseCode($("dgCode").value); return r && r.ok ? r : null; }
+$("dgCode").addEventListener("input", () => { const r = parseCode($("dgCode").value); $("dgCodeHelp").innerHTML = !r ? "Không bắt buộc. Nhập mã tủ để app so cấu hình modem với mã tủ." : r.ok ? `${esc(r.code)} → port <b class="mono">${r.port}</b>, server <b class="mono">hcm${calcPort(r.port).list}.lirecon.com</b>, password <b class="mono">${pwFor(r.port)}</b>` : `<span style="color:var(--err)">${esc(r.msg)}</span>`; });
+
+$("btnDgModem").onclick = async () => {
+  if (busy) return;
+  const m = dgState.modem = {}; dgRender();
+  const L = stepList($("dgModemSteps"), ["Cáp USB‑C → RS232", "Modem trả lời menu (lệnh hi)", "Đọc cấu hình", "Kiểm tra cấu hình"]);
+  await busyOn();
+  try{
+    L[0].className = "run";
+    if (!link){ try{ await connect(); }catch(_){} }
+    if (!link){ L[0].className = "bad"; L[0].textContent = "Chưa kết nối được cáp"; m.verdictSt = "bad"; m.verdict = "Chưa có cáp: kiểm tra cáp OTG và cáp RS232, bấm Kết nối rồi thử lại."; return; }
+    if (+$("baud").value !== 9600 || serialParity !== "none") await reopenAt(9600, "none");
+    L[0].className = "ok"; L[0].textContent = "Cáp đã kết nối · 9600 8‑N‑1";
+    L[1].className = "run";
+    if (!await openMenu()){
+      L[1].className = "bad"; L[1].textContent = "Modem không trả lời";
+      m.mcu = "bad"; m.rs = "warn"; m.pwr = "warn"; m.cfg = "na";
+      m.verdictSt = "bad"; m.verdict = "<b>Modem không trả lời.</b> Theo thứ tự: (1) đèn nguồn modem có sáng không → không sáng là <b>hư nguồn / adapter</b>; (2) thử cáp bằng cách nối chân 2–3 đầu DB9 và gõ ở Terminal, chữ hiện lại là cáp tốt; (3) cáp tốt, có nguồn mà vẫn im: <b>hư cổng RS232 hoặc vi xử lý modem</b> → thay modem, nạp bằng mục Cài tay.";
+      return;
+    }
+    m.pwr = "ok"; m.rs = "ok"; m.mcu = "ok";
+    L[1].className = "ok"; L[1].textContent = "Modem trả lời menu: nguồn, cổng RS232, vi xử lý tốt";
+    L[2].className = "run"; const p = await readParams();
+    if (!p){ L[2].className = "bad"; m.cfg = "warn"; m.verdictSt = "warn"; m.verdict = "Modem có menu nhưng không đọc được cấu hình. Thử lại, hoặc nạp lại bằng mục Cài tay."; return; }
+    L[2].className = "ok"; L[2].textContent = `${p.proto} · ${p.host} · port ${p.port} · mã hóa ${encTxt(p.enc)}${p.pw ? " · " + p.pw : ""}`;
+    L[3].className = "run";
+    const probs = [], exp = dgExpect(), cp = calcPort(p.port);
+    if (p.proto !== "TCP") probs.push("giao thức phải là TCP");
+    if (exp){
+      if (String(p.port) !== String(exp.port)) probs.push(`port là ${p.port}, đúng phải là ${exp.port} (${exp.code})`);
+      const h = "hcm" + calcPort(exp.port).list + ".lirecon.com"; if (p.host.toLowerCase() !== h) probs.push(`server là ${p.host}, đúng phải là ${h}`);
+      if (p.enc === "Bat" && p.pw !== pwFor(exp.port)) probs.push(`password là ${p.pw}, đúng phải là ${pwFor(exp.port)}`);
+    } else if (cp && cp.kind === "list"){
+      if (p.host.toLowerCase() !== cp.host) probs.push(`server ${p.host} không khớp port ${p.port} (đúng: ${cp.host})`);
+      if (p.enc === "Bat" && p.pw !== cp.pw) probs.push(`password ${p.pw} không khớp port (đúng: ${cp.pw})`);
+    } else if (!cp) probs.push("port không hợp lệ");
+    if (p.enc !== "Bat") probs.push("mã hóa đang Tắt (thường là Bật)");
+    const t = exp ? tuNameForPort(exp.port) : tuNameForPort(p.port);
+    if (probs.length){ m.cfg = "bad"; L[3].className = "bad"; L[3].textContent = "Cấu hình sai: " + probs.join("; ");
+      m.verdictSt = "bad"; m.verdict = `<b>Modem còn tốt nhưng cấu hình sai</b> (${esc(probs.join("; "))}). Vào <b>Cài tay</b>, chọn đúng tủ và bấm Ghi.`; }
+    else { m.cfg = "ok"; L[3].className = "ok"; L[3].textContent = "Cấu hình đúng" + (t ? " · tủ " + t : "");
+      m.net = "warn"; m.verdictSt = "ok"; m.verdict = `<b>Modem tốt, cấu hình đúng</b>${t ? " (" + esc(t) + ")" : ""}. Nếu trung tâm vẫn báo mất kết nối: kiểm tra <b>SIM (còn tiền/data), ăng‑ten, đèn mạng 4G</b>, rồi kiểm tra bộ điều khiển.`; }
+  }catch(e){ const r = L.find(x => x.className === "run"); if (r) r.className = "bad"; m.verdictSt = "bad"; m.verdict = "Lỗi khi kiểm tra modem: " + esc(e.message); }
+  finally{ busyOff(); dgRender(); }
+};
+
+$("btnDgCtrl").onclick = async () => {
+  if (busy) return;
+  const c = dgState.ctrl = {uart:{}}; dgRender();
+  const L = stepList($("dgCtrlSteps"), ["ST‑Link và nguồn 3,3 V của bo", "Chip STM32 qua 4 lỗ nạp", "Chương trình trong flash", "Chạy thử: thạch anh, xung nhịp 72 MHz", "Vòng lặp chương trình", "5 cổng nối tiếp", "Dữ liệu vào các cổng (10 giây)"]);
+  await busyOn(); $("btnDgModem").disabled = $("btnDgCtrl").disabled = true;
+  const bads = [], warns = [];
+  try{
+    L[0].className = "run";
+    let info;
+    try{ info = await swdConnect(L); }
+    catch(e){
+      const msg = e.message || "";
+      if (/điện áp/.test(msg)){ c.pwr = "bad"; bads.push("<b>Mạch nguồn bo</b> (DC IN, cầu chì, IC ổn áp 3,3 V): không có 3,3 V"); }
+      else if (/SWD/.test(msg)){ c.pwr = "ok"; c.swd = "warn"; c.mcu = "bad"; L[1].className = "bad"; bads.push("<b>Chip STM32 không trả lời</b> qua 4 lỗ nạp. Kiểm tra lại 4 dây; dây đúng mà vẫn không trả lời: chip hỏng hoặc đường 3,3 V tới chip bị đứt"); }
+      else { L[0].className = "bad"; warns.push("ST‑Link: " + esc(msg)); }
+      throw null;
+    }
+    c.pwr = info.volt == null ? "na" : info.volt < 3.0 ? "warn" : "ok"; c.swd = "ok";
+    if (info.volt != null && info.volt < 3.0) warns.push(`Nguồn 3,3 V hơi thấp (${info.volt.toFixed(2)} V): kiểm tra IC ổn áp và adapter`);
+    if (info.dev_id !== 0x414){ c.mcu = "warn"; warns.push("Chip không phải STM32F103RC (0x" + info.dev_id.toString(16) + ")"); } else c.mcu = "ok";
+    L[2].className = "run";
+    if (info.rdp){ c.fw = "warn"; L[2].className = "bad"; L[2].textContent = "Chip bị khóa đọc, không so được chương trình"; warns.push("Chip khóa đọc: không kiểm tra được chương trình"); }
+    else {
+      const img = new Uint8Array(SWD_SIZE).fill(0xFF);
+      for (let a = 0; a < 0x6800; a += 1024) img.set(await swd.readMem(SWD_FLASH + a, 1024), a);
+      for (let a = SWD_CFG; a < SWD_SIZE; a += 1024) img.set(await swd.readMem(SWD_FLASH + a, 1024), a);
+      const empty = img.subarray(0, 8).every(x => x === 0xFF);
+      let same = !!MASTER_IMG; if (same) for (let i = 0; i < 0x6800; i++) if (img[i] !== MASTER_IMG[i]){ same = false; break; }
+      if (empty){ c.fw = "bad"; L[2].className = "bad"; L[2].textContent = "Flash trống: bo chưa có chương trình"; bads.push("<b>Bo chưa có chương trình</b> → mục <b>Chép bo</b>, nạp chương trình gốc"); }
+      else if (!same){ c.fw = "bad"; L[2].className = "bad"; L[2].textContent = "Chương trình khác bản gốc (hỏng hoặc phiên bản khác)"; bads.push("<b>Chương trình trong chip khác bản gốc</b> (có thể bị hỏng) → nạp lại ở mục <b>Chép bo</b>"); }
+      else { c.fw = "ok"; L[2].className = "ok"; L[2].textContent = "Chương trình đúng bản gốc CONNECT V8.0"; }
+    }
+    if (c.fw === "bad" && L[2].textContent.startsWith("Flash trống")){ L.slice(3).forEach(x => x.textContent += " (bỏ qua)"); throw null; }
+    L[3].className = "run";
+    await swd.wr32(DEMCR, 0); await swd.wr32(AIRCR, 0x05FA0004); await sleep(30); await swd.wr32(DHCSR, 0xA05F0000);
+    await sleep(1500);
+    const dh = await swd.rd32(DHCSR), cfgr = await swd.rd32(0x40021004), cr = await swd.rd32(0x40021000);
+    const sws = (cfgr >> 2) & 3, hserdy = !!(cr & (1 << 17));
+    if (dh & (1 << 19)){ c.mcu = "bad"; c.run = "bad"; L[3].className = "bad"; L[3].textContent = "Chip bị treo (LOCKUP) ngay khi chạy"; bads.push("<b>Chương trình bị treo</b> khi chạy: nạp lại chương trình; vẫn treo thì chip hoặc RAM hỏng"); throw null; }
+    if (sws === 2 && hserdy){ c.xtal = "ok"; L[3].className = "ok"; L[3].textContent = "Thạch anh chạy, chip ở 72 MHz"; }
+    else { c.xtal = "bad"; L[3].className = "bad"; L[3].textContent = `Thạch anh không chạy (chip đang ở ${sws === 0 ? "8 MHz nội" : "nguồn xung khác"})`; bads.push("<b>Thạch anh 8 MHz</b> (cạnh chân 5–6 của chip) không dao động: các cổng sẽ sai tốc độ → hàn lại hoặc thay thạch anh và 2 tụ nhỏ bên cạnh"); }
+    L[4].className = "run";
+    const c1 = await swd.readMem(0x200003D0, 16); await sleep(400); const c2 = await swd.readMem(0x200003D0, 16);
+    if ([...c1].some((v, i) => v !== c2[i])){ c.run = "ok"; L[4].className = "ok"; L[4].textContent = "Vòng lặp chương trình đang chạy"; }
+    else { c.run = "bad"; L[4].className = "bad"; L[4].textContent = "Chương trình không chạy vòng lặp"; bads.push("<b>Chương trình không chạy</b> (đứng ở khởi động): nạp lại chương trình; vẫn đứng thì kiểm tra thạch anh và nguồn"); }
+    L[5].className = "run";
+    const mapr = await swd.rd32(0x40010004); let off = 0;
+    for (const x of DG_UARTS){
+      const cr1 = await swd.rd32(x.base + 0x0C), brr = await swd.rd32(x.base + 0x08) & 0xFFFF;
+      const r = c.uart[x.k] = {pins: x.pins(mapr)};
+      const pclk = x.k === "USART1" ? 72e6 : 36e6, baud = brr ? Math.round(pclk / brr) : 0;
+      if (!(cr1 & (1 << 13))){ r.st = "bad"; r.note = "chưa bật"; off++; } else { r.st = "ok"; r.note = "tốc độ ~" + baud; }
+    }
+    L[5].className = off ? "bad" : "ok"; L[5].textContent = off ? `${off} cổng chưa được chương trình bật` : "Cả 5 cổng đã được chương trình bật";
+    if (off) warns.push(`${off} cổng nối tiếp chưa được bật: thường do chương trình chưa chạy hết khởi động`);
+    L[6].className = "run";
+    const act = {}, errs = {}; DG_UARTS.forEach(x => { act[x.k] = 0; errs[x.k] = 0; });
+    let prev = await swd.readMem(0x200002B0, 20);
+    for (let t = 0; t < 50; t++){
+      await sleep(200); const cur = await swd.readMem(0x200002B0, 20);
+      for (const x of DG_UARTS){ const a = STLink.le(prev, x.idx), b = STLink.le(cur, x.idx); if (a !== b || b) act[x.k]++; }
+      if (t % 10 === 0) for (const x of DG_UARTS){ const sr = await swd.rd32(x.base); if (sr & 0x0E) errs[x.k]++; }
+      prev = cur; L[6].textContent = `Dữ liệu vào các cổng: ${Math.round((t + 1) / 5)}/10 giây`;
+    }
+    const live = [];
+    for (const x of DG_UARTS){ const r = c.uart[x.k]; if (act[x.k]){ live.push(x.k); r.note += " · <b>có dữ liệu vào</b>"; } else { r.note += " · không có dữ liệu"; if (r.st === "ok") r.st = "idle"; }
+      if (errs[x.k] >= 2){ r.st = "warn"; r.note += " · <b>nhiễu / sai khung</b>"; warns.push(`${x.k} (chân ${r.pins}) nhận dữ liệu bị lỗi khung nhiều lần: kiểm tra dây, IC RS232/RS485 nối với chân này, chống nhiễu`); } }
+    L[6].className = "ok"; L[6].textContent = live.length ? "Có dữ liệu vào: " + live.join(", ") : "Không cổng nào có dữ liệu vào (bình thường nếu bo đang ở trên bàn)";
+    if (!act.USART1 && $("dgInTu").checked) warns.push("Bo đang lắp trong tủ mà <b>USART1 (LOGO!)</b> không có dữ liệu: kiểm tra dây sang LOGO!/bộ chuyển mạng và IC chuyển đổi nối chân " + c.uart.USART1.pins);
+    if ($("dgInTu").checked && !live.some(k => k !== "USART1")) warns.push("Bo đang lắp trong tủ mà không cổng nào nhận dữ liệu từ modem: kiểm tra modem (mục bên trên) và dây modem → bo");
+  }catch(e){ if (e){ const r = L.find(x => x.className === "run"); if (r) r.className = "bad"; warns.push("Lỗi: " + esc(e.message || String(e))); } }
+  finally{
+    try{ if (swd) await swd.exitDebug(); }catch(_){}
+    c.verdictSt = bads.length ? "bad" : warns.length ? "warn" : "ok";
+    c.verdict = bads.length ? "<b>Bộ điều khiển có lỗi:</b><br>• " + bads.concat(warns).join("<br>• ")
+      : warns.length ? "<b>Bộ điều khiển chạy, cần xem thêm:</b><br>• " + warns.join("<br>• ")
+      : "<b>Bộ điều khiển tốt:</b> nguồn, chip, thạch anh, chương trình và 5 cổng đều bình thường.";
+    busyOff(); $("btnDgModem").disabled = $("btnDgCtrl").disabled = false; dgRender();
+  }
+};
+document.addEventListener("click", e => { if (e.target.closest("[data-dgopen]")){ showTab("diag"); dgRender(); } });
+dgRender();
+
 
 $("btnBlRead").onclick = async () => {
   if (probeRun === "btnBlRead"){ probeStop = true; return; }
@@ -2921,6 +3113,7 @@ function setVendor(v, silent){
   $("ctrlVendor").textContent = "Tủ điều khiển chiếu sáng – " + VEND[v].short;
   $("ctrlNotes").value = store.get(ctrlNotesKey(), "");
   $("ctrlNotes").placeholder = v === "sl" ? "vd: Bộ ĐK Slighting model…, cổng RS485 9600 8N1, đèn nháy khi…" : "vd: Bộ ĐK Minh Sáng MS-xxx, cổng RS232 9600 8N1, gửi 'hi' không phản hồi…";
+  document.querySelectorAll(".tmt-only").forEach(e => e.classList.toggle("hidden", v !== "tmt"));
   $("chipVendNote").innerHTML = v === "sl" ? hint("info", "Các chân ghi trong mục này (BOOT0 chân 60, SWDIO 46, SWCLK 49…) là của <b>bo CONNECT‑232‑485</b> bên TM‑T. Bo Slighting chưa được kiểm tra: đo lại từng chân trước khi nối dây.") : "";
   renderSources();
   setMode(mode, true);
