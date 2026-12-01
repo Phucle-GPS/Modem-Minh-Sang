@@ -20,3 +20,6 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 - TM‑T · Bộ điều khiển TT · Chép bo: ST‑Link V2 qua OTG (WebUSB) đọc bo cũ / nạp chương trình gốc CONNECT V8.0 vào bo mới, xóa – nạp – đọc lại kiểm tra.
 - Kiểm tra tổng thể: modem (RS232) + bộ điều khiển (ST‑Link), tô đỏ khối hư trên board.
 - Chép bo · Kết nối khi bo đang chạy: không reset, xem trạng thái từng cổng, nút Khởi động lại / RESET cứng.
+- Giao diện mới “Lên đèn”: nền trời chạng vạng, màu đèn natri, ngọn đèn ở thanh kết nối sáng khi cắm thiết bị.
+- Màn hình trung tâm: logo SAPULICO ở giữa, chạm để xoè 8 mục; mục được chọn sáng màu đèn. Chạm logo nhỏ trên đầu trang để quay lại.
+- Sổ tay nhanh: nút sách góc phải, 9 trang lật, mỗi trang có nút Mở mục này.
