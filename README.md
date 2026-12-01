@@ -1,4 +1,4 @@
-# Modem KNTT – Sao chép cấu hình (PWA)
+# Tủ KNTT (PWA)
 
 App đọc cấu hình module kết nối trung tâm (Minh Sáng) cũ và nạp sang module mới qua cáp USB‑C → RS232.
 
@@ -11,3 +11,7 @@ App đọc cấu hình module kết nối trung tâm (Minh Sáng) cũ và nạp 
 ## Cài lên điện thoại
 Chrome → bấm nút "📲 Cài app" trên thanh tiêu đề (hoặc menu ⋮ → "Cài đặt ứng dụng"/"Thêm vào màn hình chính").
 Sau đó mở từ icon như app thường, dùng được cả khi không có mạng.
+
+## Nhà cung cấp
+- **TM‑T** (Thiên Minh · Minh Sáng, mã tủ TM… / T…): Modem KNTT đọc/nạp tự động + Bộ điều khiển TT.
+- **Slight** (Slighting, mã tủ SL…): tra cứu tủ, Terminal, Sổ tay, nguồn riêng cho Modem KNTT và Bộ điều khiển TT. Chưa có tài liệu nên chưa tự đọc/nạp.
