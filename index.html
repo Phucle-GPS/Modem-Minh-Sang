@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<title>Modem Minh Sáng</title>
+<title>Tủ KNTT</title>
 <style>
 :root{
   --bg:#EEF2F4; --surface:#FFFFFF; --surface-2:#F5F8F9;
@@ -299,7 +299,7 @@ details.adv summary::-webkit-details-marker{display:none}
   <header>
     <div class="head-row">
       <div>
-        <div class="eyebrow">Minh Sáng · Hệ thống chiếu sáng đô thị</div>
+        <div class="eyebrow">Tủ KNTT · Hệ thống chiếu sáng đô thị</div>
         <h1 id="appTitle">Modem kết nối <span>trung tâm</span></h1>
       </div>
       <div style="display:flex;align-items:center">
@@ -396,7 +396,7 @@ details.adv summary::-webkit-details-marker{display:none}
           <div class="field"><label>Port</label><input id="mPort" class="mono" inputmode="numeric" placeholder="19981"></div>
           <div class="field"><label>Giao thức</label><div class="seg" id="mProtoSeg"><button data-v="TCP" class="on">TCP</button><button data-v="UDP">UDP</button></div></div>
         </div>
-        <div class="field"><label>Server (IP hoặc DNS)</label><input id="mHost" class="mono" placeholder="hcm99.lirecon.com" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="help">Tự gợi ý theo Port, sửa tay nếu khác.</div></div>
+        <div class="field"><label>Server (IP hoặc DNS)</label><input id="mHost" class="mono" placeholder="hcm99.lirecon.com" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="help">Nhập Port là app tự tính List, server, password và chương trình máy chủ cần chạy. Sửa tay nếu trung tâm cấp khác.</div></div>
         <div class="grid2">
           <div class="field"><label>Mã hóa</label><div class="seg" id="mEncSeg"><button data-v="Bat" class="on">Bật</button><button data-v="Tat">Tắt</button></div></div>
           <div class="field" id="mPwBox"><label>Password</label><input id="mPw" class="mono" maxlength="8" placeholder="T9981" autocapitalize="off"></div>
@@ -509,7 +509,8 @@ details.adv summary::-webkit-details-marker{display:none}
       <div class="card">
         <div class="step-head"><span class="step-no" style="background:var(--info)"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chip"/></svg></span><div><h3>Đọc qua bootloader STM32</h3><small>Dùng cáp nối điện thoại, không cần mạch nạp</small></div></div>
         <ol style="margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.6">
-          <li>Ngắt nguồn bo. Nối chân <b>BOOT0</b> (chân <b>60</b> của STM32F103RCT6) lên <b>3,3V</b> (điểm đo 3V3 ở mặt dưới), qua điện trở 1–10 kΩ nếu có.</li>
+          <li><b>Đo trước:</b> ngắt nguồn, đo thông mạch chân <b>BOOT0</b> (chân <b>60</b>) với GND. <b>Bo CONNECT‑232‑485 V8.0: chân 60 nối thẳng xuống chân 63 (GND), nên KHÔNG dùng được cách này.</b> Nối lên 3,3V sẽ chập nguồn. Dùng <b>cách 2 (SWD)</b> bên dưới.</li>
+          <li>Chỉ với bo mà BOOT0 nối GND <b>qua điện trở</b>: nối chân 60 lên <b>3,3V qua điện trở 1 kΩ</b>. Bắt buộc phải có điện trở, không nối thẳng.</li>
           <li>Cắm cáp vào cổng có nối với <b>USART1</b> của chip: thử cổng <b>số 1</b> (qua cáp chéo) rồi cổng <b>số 3</b>. <b>Không</b> cắm cáp RS232 vào đầu trắng 4 chân.</li>
           <li>Cấp nguồn lại (hoặc nhấn <b>RESET</b>), rồi bấm <b>Kết nối bootloader</b>.</li>
           <li>Xong việc: tháo dây BOOT0, nhấn RESET để bo chạy chương trình như cũ.</li>
@@ -524,8 +525,9 @@ details.adv summary::-webkit-details-marker{display:none}
       <div class="card">
         <div class="step-head"><span class="step-no" style="background:var(--text-2)">2</span><div><h3>Cách 2: qua 4 lỗ nạp (SWD) bằng máy tính</h3><small>Cần mạch nạp ST‑Link V2 (khoảng 60–150k)</small></div></div>
         <ol style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.6">
-          <li>Xác định 4 lỗ bằng đồng hồ đo thông mạch: <b>SWDIO</b> = chân <b>46</b> (PA13), <b>SWCLK</b> = chân <b>49</b> (PA14), <b>GND</b>, <b>3V3</b>.</li>
-          <li>Hàn 4 chân header vào 4 lỗ, nối sang ST‑Link: SWDIO↔SWDIO, SWCLK↔SWCLK, GND↔GND, 3V3↔3.3V. Bo vẫn dùng nguồn DC IN của nó.</li>
+          <li>Xác định 4 lỗ bằng đồng hồ đo thông mạch: <b>SWDIO</b> = chân <b>46</b> (PA13), <b>SWCLK</b> = chân <b>49</b> (PA14), <b>GND</b>, <b>3V3</b>. Bo CONNECT‑232‑485 V8.0: <b>đã xác nhận</b> chân 46 và 49 đi thẳng ra chỗ cắm.</li>
+          <li>Dây RST (tùy chọn): tìm NRST bằng cách đo từ <b>nút RESET</b>. Phía chân không kêu bíp với GND là NRST. Không đếm chân chip, vì rất dễ lệch sang chân 6 (thạch anh).</li>
+          <li>Hàn 4 chân header vào 4 lỗ, nối sang ST‑Link: SWDIO↔SWDIO, SWCLK↔SWCLK, GND↔GND. Dây 3.3V để trống, bo dùng nguồn DC IN. Chỉ nối dây 3.3V khi phần mềm báo “Target voltage 0V”.</li>
           <li>Trên máy tính cài <b>STM32CubeProgrammer</b> (miễn phí từ ST) → chọn ST‑LINK → Connect (Mode: Under reset).</li>
           <li>Thẻ <b>Memory &amp; File editing</b>: địa chỉ <span class="mono">0x08000000</span>, kích thước <span class="mono">0x40000</span> (256 KB) → Read → <b>Save As</b> file .bin. Lưu thêm thẻ <b>Option bytes</b> (ảnh chụp).</li>
           <li>Nếu báo <b>“Read protection active”</b>: <b>dừng lại</b>. Không chỉnh RDP về Level 0, vì việc đó xóa sạch chương trình.</li>
@@ -604,7 +606,7 @@ details.adv summary::-webkit-details-marker{display:none}
 
   <details><summary><span class="n">⌘</span>Đọc chương trình chip (sao lưu)</summary><div class="bd"><ul>
     <li>Tab <b>Chip</b> (chế độ Bộ điều khiển TT): đọc toàn bộ flash STM32 qua bootloader có sẵn trong chip, rồi tải về file <code>.bin</code> kèm file thông tin.</li>
-    <li>Nối <b>BOOT0 (chân 60)</b> lên 3,3V, cấp nguồn lại, cắm cáp vào cổng nối USART1, rồi bấm Kết nối bootloader.</li>
+    <li>Cách 1 (bootloader) chỉ dùng khi BOOT0 (chân 60) nối GND <b>qua điện trở</b>. Bo CONNECT‑232‑485 V8.0 nối thẳng chân 60 xuống GND, nên <b>dùng cách 2 SWD</b>.</li>
     <li>App <b>chỉ đọc</b>. Chip đã khóa đọc thì app dừng lại: <b>không gỡ khóa</b>, vì gỡ khóa sẽ xóa sạch chương trình.</li>
     <li>Cách khác: dùng mạch nạp ST‑Link qua 4 lỗ SWD với STM32CubeProgrammer trên máy tính, xem hướng dẫn trong tab Chip.</li></ul></div></details>
 
@@ -649,10 +651,11 @@ details.adv summary::-webkit-details-marker{display:none}
 
   <details><summary><span class="n">8</span>Quy ước thông số</summary><div class="bd"><ul>
     <li>Lệnh gửi vào module: <code>"TCP","hcm**.lirecon.com",1****</code></li>
-    <li>Server: <code>hcm</code> + 2 số liền sau số đầu của port.</li>
+    <li>Máy chủ chia port thành <b>List 100 port</b>: List LL gồm port <code>1LL01 … 1LL01+99</code> (vd List 99 = 19901–20000). Server là <code>hcmLL.lirecon.com</code>.</li>
     <li>Password: <code>T</code> + 4 số cuối port.</li>
     <li>Ví dụ: port <b>19981</b> → <code>hcm99.lirecon.com</code>, <code>T9981</code>.</li>
-    <li>Mã vùng có trên máy chủ: <code>00 01 02 35 52 77 97 98 99</code>. App cảnh báo khi port có mã vùng ngoài danh sách này, hoặc khi server không khớp mã vùng.</li>
+    <li>List có chương trình trên máy chủ: <code>00 01 02 35 52 77 97 98 99</code> (file LL.exe). Port dạng <code>4xxxx</code> dùng cầu nối riêng (40000…40998.exe), server nhập theo trung tâm cấp.</li>
+    <li>Chỉ cần nhập <b>Port</b>: app tự tính List, vị trí trong List, server, password, lệnh gửi module và cảnh báo khi không khớp.</li>
     <li>Nguồn: tài liệu Minh Sáng, Trang 1–4 (cấu hình port module) và Trang 5–6 (phần mềm máy chủ).</li></ul></div></details>
 
   <details><summary><span class="n">9</span>Xử lý lỗi</summary><div class="bd"><ul>
@@ -665,7 +668,7 @@ details.adv summary::-webkit-details-marker{display:none}
 
   <details><summary><span class="n">10</span>Cài app lên điện thoại</summary><div class="bd">
     Bấm <b>📲 Cài app</b> trên đầu trang. Nếu không thấy nút này: menu <b>⋮</b> của Chrome → <b>Cài đặt ứng dụng</b>. Sau khi cài, app dùng được cả khi không có mạng.</div></details>
-  <div class="ver">Modem Minh Sáng · bản 2026‑11</div>
+  <div class="ver">Tủ KNTT · bản 2026‑12</div>
 </div></div>
 
 <div id="toast"></div>
@@ -1035,22 +1038,61 @@ function sameCfg(a, b){
       && a.enc === b.enc && (a.enc !== "Bat" || a.pw === b.pw);
 }
 const pwFor = port => "T" + String(port).slice(-4);
+/* ===== Số liệu máy chủ Minh Sáng (thư mục MINHSANG_TCP_IP_Connect) =====
+   - TCP_IP_Connect chia port thành danh sách (List) 100 port: List LL = 1LL01 … 1LL01+99
+     (vd List 99 = 19901–20000, đúng ảnh màn hình trang 6 tài liệu).
+   - Mỗi List cần chương trình LL.exe chạy trong Startup của máy chủ: hiện có 00, 01, 02, 35, 52, 77, 97, 98, 99.
+   - Port dạng 4xxxx dùng chương trình cầu nối riêng tên đúng số port (40000…40998.exe). */
+const ZONES = ["00","01","02","35","52","77","97","98","99"];
+const RELAYS = [40000,40002,40004,40006,40008,40010,40012,40014,40016,40018,40020,40022,40024,40026,40028,40350,40352,40520,40522,40524,40526,40770,40772,40774,40998];
+function calcPort(port){
+  const p = String(port || "").trim();
+  if (!/^\d{5}$/.test(p)) return null;
+  const n = +p;
+  if (n >= 10001 && n <= 20000){
+    const list = Math.floor((n - 10001) / 100), ll = String(list).padStart(2, "0");
+    const from = 10001 + list * 100;
+    return {kind:"list", port:p, list:ll, stt:n - from + 1, from, to:from + 99, exe:ll + ".exe", known:ZONES.includes(ll),
+            host:"hcm" + ll + ".lirecon.com", pw:pwFor(p)};
+  }
+  if (n >= 40000 && n <= 40999){
+    return {kind:"relay", port:p, exe:p + ".exe", known:RELAYS.includes(n), host:null, pw:pwFor(p)};
+  }
+  return {kind:"other", port:p};
+}
 function hostFor(port, host){
-  port = String(port);
-  if (!/^\d{5}$/.test(port)) return host;
-  if (!host || /^hcm\d\d\.lirecon\.com$/i.test(host)) return "hcm" + port.slice(1,3) + ".lirecon.com";
+  const c = calcPort(port);
+  if (!c || !c.host) return host;
+  if (!host || /^hcm\d\d\.lirecon\.com$/i.test(host)) return c.host;
   return host;
 }
 const cfgLine = c => `"${c.proto}","${c.host}",${c.port}`;
-// Mã vùng có trên máy chủ (theo các file 00…99.exe của Minh Sáng)
-const ZONES = ["00","01","02","35","52","77","97","98","99"];
+// Bảng tự tính từ port + cảnh báo khi số liệu không khớp máy chủ
 function zoneNote(c){
-  const p = String(c.port);
-  if (!/^1\d{4}$/.test(p)) return "";
-  const z = p.slice(1,3), hm = /^hcm(\d\d)\./i.exec(c.host || "");
-  let h = "";
-  if (!ZONES.includes(z)) h += hint("warn", `Mã vùng <b class="mono">${z}</b> của port ${p} chưa có trong danh sách máy chủ (${ZONES.join(", ")}). Kiểm tra lại port.`);
-  if (hm && hm[1] !== z) h += hint("warn", `Server <span class="mono">hcm${hm[1]}</span> không khớp mã vùng <b class="mono">${z}</b> của port ${p}. Theo quy ước phải là <span class="mono">hcm${z}.lirecon.com</span>.`);
+  const k = calcPort(c.port);
+  if (!k) return "";
+  const row = (a, b) => `<tr><th>${a}</th><td>${b}</td></tr>`;
+  let h = `<div class="cfg-card" style="margin-top:10px"><div class="top"><div><div class="name">Tự tính theo port</div><div class="sub">Số liệu máy chủ Minh Sáng (TCP_IP_Connect)</div></div><div class="port mono">${esc(k.port)}</div></div><table class="cmp qk" style="margin-top:6px"><tbody>`;
+  if (k.kind === "list"){
+    h += row("Danh sách (mã vùng)", `List ${k.list}`) + row("Vị trí trong List", `${k.stt} / 100`) + row("Dải port của List", `${k.from} – ${k.to}`)
+       + row("Chương trình máy chủ", `${k.exe} ${k.known ? "✓ có sẵn" : "✗ chưa có"}`) + row("Server", k.host) + row("Password", k.pw)
+       + row("Lệnh gửi module", esc(`"${c.proto || "TCP"}","${k.host}",${k.port}`));
+  } else if (k.kind === "relay"){
+    h += row("Loại port", "Cầu nối 4xxxx") + row("Chương trình máy chủ", `${k.exe} ${k.known ? "✓ có sẵn" : "✗ chưa có"}`) + row("Password (quy ước)", k.pw) + row("Server", "nhập tay");
+  } else {
+    h += row("Loại port", "Ngoài dải máy chủ");
+  }
+  h += `</tbody></table></div>`;
+  if (k.kind === "list"){
+    if (!k.known) h += hint("warn", `List <b class="mono">${k.list}</b> chưa có chương trình <b>${k.exe}</b> trên máy chủ (hiện có: ${ZONES.join(", ")}). Kiểm tra lại port hoặc nhờ trung tâm cài thêm.`);
+    const hm = /^hcm(\d\d)\./i.exec(c.host || "");
+    if (hm && hm[1] !== k.list) h += hint("warn", `Server <span class="mono">hcm${hm[1]}</span> không khớp List <b class="mono">${k.list}</b> của port ${k.port}. Đúng phải là <span class="mono">${k.host}</span>.`);
+    if (c.enc === "Bat" && c.pw && c.pw !== k.pw) h += hint("info", `Password đang là <span class="mono">${esc(c.pw)}</span>, khác quy ước <span class="mono">${k.pw}</span>. Giữ nguyên nếu trung tâm cấp riêng.`);
+  } else if (k.kind === "relay"){
+    h += hint(k.known ? "info" : "warn", k.known ? `Port cầu nối: máy chủ chạy <b>${k.exe}</b>. Tài liệu không có quy ước server cho dải 4xxxx, nên nhập server theo trung tâm cấp.` : `Máy chủ chưa có chương trình cầu nối <b>${k.exe}</b>. Kiểm tra lại port.`);
+  } else {
+    h += hint("warn", `Port ${k.port} nằm ngoài dải máy chủ (10001–20000 hoặc 40000–40999). Kiểm tra lại.`);
+  }
   return h;
 }
 const encTxt = v => v === "Bat" ? "Bật" : v === "Tat" ? "Tắt" : v;
@@ -1143,7 +1185,7 @@ function renderLib(){
   const box = $("libList");
   if (!f.length){ box.innerHTML = `<div class="empty">${icon("i-box",1.6)}${a.length ? "Không tìm thấy tủ phù hợp." : "Chưa có tủ nào.<br>Đọc module cũ ở tab Sao chép để lưu vào đây."}</div>`; return; }
   box.innerHTML = f.map(d => `<div class="dev-card" data-id="${esc(d.id)}">
-    <div style="min-width:0"><div class="name">${hl(d.name, q)}</div><div class="meta">${esc(d.proto)} · ${hl(d.host, q)} · Mã hóa ${encTxt(d.enc)}</div><div class="meta">${esc(fmtTime(d.readAt))}${/Đã nạp/.test(d.note||"") ? " · ✓ đã nạp" : ""}</div></div>
+    <div style="min-width:0"><div class="name">${hl(d.name, q)}</div><div class="meta">${esc(d.proto)} · ${hl(d.host, q)} · Mã hóa ${encTxt(d.enc)}${(() => { const k = calcPort(d.port); return k && k.kind === "list" ? ` · List ${k.list} #${k.stt}` : k && k.kind === "relay" ? " · cầu nối" : ""; })()}</div><div class="meta">${esc(fmtTime(d.readAt))}${/Đã nạp/.test(d.note||"") ? " · ✓ đã nạp" : ""}</div></div>
     <div class="port mono">${hl(d.port, q)}<small>port</small></div></div>`).join("");
 }
 $("libSearch").oninput = renderLib;
@@ -1158,9 +1200,9 @@ $("libList").onclick = async e => {
 };
 $("btnExport").onclick = () => {
   const list = lib.all(); if (!list.length) return toast("Thư viện đang trống");
-  const blob = new Blob([JSON.stringify({app:"modem-minh-sang", version:1, exportedAt:new Date().toISOString(), devices:list}, null, 2)], {type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"tu-kntt", version:1, exportedAt:new Date().toISOString(), devices:list}, null, 2)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = "modem-minh-sang-" + new Date().toISOString().slice(0,10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.download = "tu-kntt-" + new Date().toISOString().slice(0,10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast("Đã xuất " + list.length + " tủ", "ok");
 };
 $("btnImport").onclick = () => $("fileImport").click();
@@ -1299,11 +1341,15 @@ $("mPort").addEventListener("input", () => {
   const p = $("mPort").value.trim();
   if (!hostTouched && /^\d{5}$/.test(p)) $("mHost").value = hostFor(p, "");
   $("mPw").placeholder = /^\d{4,5}$/.test(p) ? pwFor(p) : "T9981";
-  $("mZone").innerHTML = zoneNote({port:p, host:$("mHost").value.trim()});
+  const k = calcPort(p);
+  if (!$("mPw").value.trim() || $("mPw").dataset.auto === "1"){ $("mPw").value = k && k.pw ? k.pw : ""; $("mPw").dataset.auto = "1"; }
+  mCalc();
 });
-$("mHost").addEventListener("input", () => $("mZone").innerHTML = zoneNote({port:$("mPort").value.trim(), host:$("mHost").value.trim()}));
-segBind("mProtoSeg");
-segBind("mEncSeg", () => $("mPwBox").style.visibility = segVal("mEncSeg") === "Bat" ? "visible" : "hidden");
+function mCalc(){ $("mZone").innerHTML = zoneNote({port:$("mPort").value.trim(), host:$("mHost").value.trim(), proto:segVal("mProtoSeg"), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()}); }
+$("mHost").addEventListener("input", mCalc);
+$("mPw").addEventListener("input", () => { $("mPw").dataset.auto = "0"; mCalc(); });
+segBind("mProtoSeg", () => mCalc());
+segBind("mEncSeg", () => { $("mPwBox").style.visibility = segVal("mEncSeg") === "Bat" ? "visible" : "hidden"; mCalc(); });
 const manualCfg = () => validCfg({proto:segVal("mProtoSeg"), host:$("mHost").value.trim(), port:$("mPort").value.trim(), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()});
 $("btnManualSrc").onclick = () => { const c = manualCfg(); if (!c) return; setSource(c, "Nhập tay port " + c.port); showTab("clone"); toast("Đã đặt làm nguồn sao chép", "ok"); };
 $("btnManualWrite").onclick = async () => {
