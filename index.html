@@ -350,6 +350,7 @@ details.adv summary::-webkit-details-marker{display:none}
         </button>
         <div class="edit-panel" id="editPanel">
           <div class="field"><label>Tên tủ</label><input id="eName" placeholder="vd: Tủ Mê Linh 02"><div class="help">Chỉ lưu trong app – module không chứa tên tủ, máy chủ nhận tủ theo Port.</div></div>
+          <div class="field"><label>Mã tủ (nếu có)</label><input id="eCode" class="mono" placeholder="vd: T002.02" autocapitalize="characters" autocorrect="off" spellcheck="false"><div class="help" id="eCodeHelp">Nhập mã tủ là app tự tính Port, server, password.</div></div>
           <div class="grid2">
             <div class="field"><label>Port</label><input id="ePort" class="mono" inputmode="numeric"></div>
             <div class="field"><label>Giao thức</label><div class="seg" id="eProtoSeg"><button data-v="TCP" class="on">TCP</button><button data-v="UDP">UDP</button></div></div>
@@ -392,6 +393,7 @@ details.adv summary::-webkit-details-marker{display:none}
     <section class="view" id="view-manual">
       <div class="sec-title">Nhập thông số</div>
       <div class="card">
+        <div class="field"><label>Mã tủ (trên phần mềm tổng quát)</label><input id="mCode" class="mono" placeholder="vd: T002.02" autocapitalize="characters" autocorrect="off" spellcheck="false"><div class="help" id="mCodeHelp">Nhập mã tủ dạng <b>TXYM.NB</b>, app tự tính Port <b>1XYAB</b> (A = M + N), server và password. Không có mã tủ thì nhập Port bên dưới.</div></div>
         <div class="grid2">
           <div class="field"><label>Port</label><input id="mPort" class="mono" inputmode="numeric" placeholder="19981"></div>
           <div class="field"><label>Giao thức</label><div class="seg" id="mProtoSeg"><button data-v="TCP" class="on">TCP</button><button data-v="UDP">UDP</button></div></div>
@@ -654,6 +656,7 @@ details.adv summary::-webkit-details-marker{display:none}
     <li>Máy chủ chia port thành <b>List 100 port</b>: List LL gồm port <code>1LL01 … 1LL01+99</code> (vd List 99 = 19901–20000). Server là <code>hcmLL.lirecon.com</code>.</li>
     <li>Password: <code>T</code> + 4 số cuối port.</li>
     <li>Ví dụ: port <b>19981</b> → <code>hcm99.lirecon.com</code>, <code>T9981</code>.</li>
+    <li><b>Từ mã tủ</b> trên phần mềm tổng quát dạng <code>TXYM.NB</code>: Port = <code>1XYAB</code> với <b>A = M + N</b>. Ví dụ <b>T002.02</b> (Đăng Hưng, Q1) → Port <b>10022</b>, <code>hcm00.lirecon.com</code>, password <code>T0022</code>.</li>
     <li>List có chương trình trên máy chủ: <code>00 01 02 35 52 77 97 98 99</code> (file LL.exe). Port dạng <code>4xxxx</code> dùng cầu nối riêng (40000…40998.exe), server nhập theo trung tâm cấp.</li>
     <li>Chỉ cần nhập <b>Port</b>: app tự tính List, vị trí trong List, server, password, lệnh gửi module và cảnh báo khi không khớp.</li>
     <li>Nguồn: tài liệu Minh Sáng, Trang 1–4 (cấu hình port module) và Trang 5–6 (phần mềm máy chủ).</li></ul></div></details>
@@ -1060,6 +1063,19 @@ function calcPort(port){
   }
   return {kind:"other", port:p};
 }
+/* Mã tủ trên phần mềm tổng quát: TXYM.NB → Port 1XYAB, với A = M + N (tài liệu "Cấu hình modem 4G bằng điện thoại").
+   Ví dụ T002.02 (Đăng Hưng, Q1): XY=00, M=2, N=0 → A=2, B=2 → Port 10022, server hcm00.lirecon.com, password T0022. */
+function parseCode(raw){
+  const t = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!t) return null;
+  const m = /^T?(\d)(\d)(\d)[.,]?(\d)(\d)$/.exec(t);
+  if (!m) return {ok:false, code:t, msg:"Mã tủ chưa đúng dạng TXYM.NB (vd T002.02)"};
+  const [, X, Y, M, N, B] = m, A = +M + +N;
+  const code = `T${X}${Y}${M}.${N}${B}`;
+  if (A > 9) return {ok:false, code, msg:`A = M + N = ${M} + ${N} = ${A} lớn hơn 9, không ra được Port 5 số. Kiểm tra lại mã tủ.`};
+  const port = `1${X}${Y}${A}${B}`;
+  return {ok:true, code, X, Y, M, N, B, A, port, explain:`${code} → XY = ${X}${Y}, A = M + N = ${M} + ${N} = ${A}, B = ${B} → Port <b class="mono">${port}</b>`};
+}
 function hostFor(port, host){
   const c = calcPort(port);
   if (!c || !c.host) return host;
@@ -1279,6 +1295,14 @@ $("ePort").addEventListener("input", () => {
   updateDiff();
 });
 ["eName","eHost","ePw"].forEach(id => $(id).addEventListener("input", updateDiff));
+$("eCode").addEventListener("input", () => {
+  const r = parseCode($("eCode").value), help = $("eCodeHelp");
+  if (!r){ help.textContent = "Nhập mã tủ là app tự tính Port, server, password."; return; }
+  if (!r.ok){ help.innerHTML = `<span style="color:var(--err)">${esc(r.msg)}</span>`; return; }
+  help.innerHTML = r.explain;
+  if (!$("eName").value.trim() || /^Tủ port \d+$|^T\d{3}\.\d{2}$/.test($("eName").value.trim()) || $("eName").value.trim() === sourceName) $("eName").value = r.code;
+  $("ePort").value = r.port; $("ePort").dispatchEvent(new Event("input"));
+});
 segBind("eProtoSeg", updateDiff);
 segBind("eEncSeg", () => { const on = segVal("eEncSeg") === "Bat"; $("ePwBox").style.visibility = on ? "visible" : "hidden"; if (on && !$("ePw").value.trim()) $("ePw").value = pwFor($("ePort").value.trim()); updateDiff(); });
 $("btnResetEdit").onclick = () => { if (source) fillEdit(source, sourceName); };
@@ -1337,7 +1361,8 @@ $("btnWriteNew").onclick = async () => {
 /* ============ Cài tay ============ */
 let hostTouched = false;
 $("mHost").addEventListener("input", () => hostTouched = true);
-$("mPort").addEventListener("input", () => {
+$("mPort").addEventListener("input", e => {
+  if (e.isTrusted){ $("mPort").dataset.fromCode = "0"; }
   const p = $("mPort").value.trim();
   if (!hostTouched && /^\d{5}$/.test(p)) $("mHost").value = hostFor(p, "");
   $("mPw").placeholder = /^\d{4,5}$/.test(p) ? pwFor(p) : "T9981";
@@ -1345,13 +1370,25 @@ $("mPort").addEventListener("input", () => {
   if (!$("mPw").value.trim() || $("mPw").dataset.auto === "1"){ $("mPw").value = k && k.pw ? k.pw : ""; $("mPw").dataset.auto = "1"; }
   mCalc();
 });
+$("mCode").addEventListener("input", () => {
+  const r = parseCode($("mCode").value);
+  const help = $("mCodeHelp");
+  if (!r){ help.innerHTML = 'Nhập mã tủ dạng <b>TXYM.NB</b>, app tự tính Port <b>1XYAB</b> (A = M + N), server và password. Không có mã tủ thì nhập Port bên dưới.'; return; }
+  if (!r.ok){
+    help.innerHTML = `<span style="color:var(--err)">${esc(r.msg)}</span>`;
+    if ($("mPort").dataset.fromCode === "1"){ $("mPort").value = ""; $("mPort").dataset.fromCode = "0"; $("mHost").value = ""; $("mPort").dispatchEvent(new Event("input")); }
+    return;
+  }
+  help.innerHTML = r.explain;
+  $("mPort").value = r.port; $("mPort").dataset.fromCode = "1"; hostTouched = false; $("mPort").dispatchEvent(new Event("input"));
+});
 function mCalc(){ $("mZone").innerHTML = zoneNote({port:$("mPort").value.trim(), host:$("mHost").value.trim(), proto:segVal("mProtoSeg"), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()}); }
 $("mHost").addEventListener("input", mCalc);
 $("mPw").addEventListener("input", () => { $("mPw").dataset.auto = "0"; mCalc(); });
 segBind("mProtoSeg", () => mCalc());
 segBind("mEncSeg", () => { $("mPwBox").style.visibility = segVal("mEncSeg") === "Bat" ? "visible" : "hidden"; mCalc(); });
 const manualCfg = () => validCfg({proto:segVal("mProtoSeg"), host:$("mHost").value.trim(), port:$("mPort").value.trim(), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()});
-$("btnManualSrc").onclick = () => { const c = manualCfg(); if (!c) return; setSource(c, "Nhập tay port " + c.port); showTab("clone"); toast("Đã đặt làm nguồn sao chép", "ok"); };
+$("btnManualSrc").onclick = () => { const c = manualCfg(); if (!c) return; const rc = parseCode($("mCode").value); setSource(c, rc && rc.ok && rc.port === c.port ? rc.code : "Nhập tay port " + c.port); showTab("clone"); toast("Đã đặt làm nguồn sao chép", "ok"); };
 $("btnManualWrite").onclick = async () => {
   const c = manualCfg(); if (!c || busy) return;
   if (!await uiConfirm("Ghi vào module?", cfgCard(c, "Port " + c.port), "Ghi", "new")) return;
@@ -1360,7 +1397,12 @@ $("btnManualWrite").onclick = async () => {
     const after = await writeConfigRetry(c, $("mSteps"));
     const ok = sameCfg(after, c);
     $("mCmp").innerHTML = cmpTable(c, after || {}, "Cần ghi", "Đọc lại") + (ok ? resultBox(true, "Ghi thành công", "") : resultBox(false, "Chưa khớp", "Ghi lại hoặc xem Terminal."));
-    if (ok) toast("Ghi thành công", "ok");
+    if (ok){
+      const rc = parseCode($("mCode").value);
+      const nm = rc && rc.ok && rc.port === c.port ? rc.code : "Tủ port " + c.port;
+      upsertDevice(c, nm, "Đã nạp module mới " + fmtTime(new Date().toISOString()));
+      toast("Ghi thành công – đã lưu " + nm + " vào Thư viện", "ok");
+    }
   }catch(e){ $("mCmp").innerHTML = resultBox(false, "Module không phản hồi", "Dừng ở bước: " + esc(e.message)); }
   finally{ busyOff(); }
 };
@@ -1396,12 +1438,13 @@ const BUILTIN_SRC = [
   {id:"cfg", builtin:true, name:"Phần mềm cấu hình port module KNTT",
    pack:"File 2 › 2. Phan mem cau hinh port module kntt",
    runs:"Máy tính qua cổng COM. App này đã thay thế: tab Sao chép / Cài tay",
-   files:"AccessPort.exe · Apsm.sys · Apsm_x64.sys · AccessPort.ini · Huong dan cau hinh port module.pdf",
+   files:"AccessPort.exe · Apsm.sys · Apsm_x64.sys · AccessPort.ini · Huong dan cau hinh port module.pdf · 4. Hướng dẫn cấu hình port module kết nối trung tâm NVDCLM2348-4G.docx · 1. Hướng dẫn cấu hình modem 4G bằng điện thoại.docx",
    guess:"modem",
    evidence:["Tài liệu <b>Trang 1–4</b>: “Hướng dẫn cấu hình port <b>module kết nối trung tâm</b>”: cấp nguồn module 4G, cắm cáp vào cổng DB9 (RS‑232/485).",
      "Cổng COM: 9600 baud, Parity None, 8 data bit, 1 stop bit, cáp USB TO COM RS232 chip <b>CH340</b>. File AccessPort.ini trên máy cũng đặt 9600‑N‑8‑1.",
      "Menu module: hi → 1 Đọc thông số / 2 Cài đặt thông số / 3 Khởi động lại. Câu chữ của module trong tài liệu khớp với các bước app tự gửi.",
-     "AccessPort chỉ là phần mềm gõ lệnh cổng COM, không chứa firmware."]},
+     "AccessPort chỉ là phần mềm gõ lệnh cổng COM, không chứa firmware.",
+     "Tài liệu số 4 ghi model module: <b>NVDCLM2348‑4G</b>. Tài liệu số 1 hướng dẫn làm bằng điện thoại (app Serial USB Terminal, cáp CH34x) và cách tính Port từ <b>mã tủ TXYM.NB</b>: app Tủ KNTT đã làm tự động."]},
   {id:"ctrlsw", builtin:true, name:"Phần mềm / tài liệu bộ điều khiển trung tâm",
    pack:"Chưa có trong 2 file đã gửi",
    runs:"—",
