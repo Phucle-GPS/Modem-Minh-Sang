@@ -17,3 +17,4 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 - **Slight** (Slighting, mã tủ SL…): tra cứu tủ, Terminal, Sổ tay, nguồn riêng cho Modem KNTT và Bộ điều khiển TT. Định danh tủ qua Bluetooth bằng app Kết nối thông minh (Citisys, com.ketnoithongminh); Tủ KNTT tra Mã tủ 6 số để chọn đúng tủ.
 - Slight · Cài đặt tủ: mã SLXYZ.NB → Smart HCM ID / kênh Kepware SLXYZ, Order / Device NB; điền sẵn form Citisys Cabinet và Kepware.
 - Slight · Bộ điều khiển TT · Dữ liệu: 239 biến mỗi tủ (device_template.json), 20 Device / kênh, lệch 256 D/M.
+- TM‑T · Bộ điều khiển TT · Chép bo: ST‑Link V2 qua OTG (WebUSB) đọc bo cũ / nạp chương trình gốc CONNECT V8.0 vào bo mới, xóa – nạp – đọc lại kiểm tra.
