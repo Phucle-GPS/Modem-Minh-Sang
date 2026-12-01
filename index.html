@@ -714,6 +714,13 @@ details.adv summary::-webkit-details-marker{display:none}
     <section class="view" id="view-chip">
       <div id="chipVendNote"></div>
       <div class="card">
+        <div class="step-head"><span class="step-no" style="background:var(--done)"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chip"/></svg></span><div><h3>Kết nối khi bo đang chạy</h3><small>Không reset, không dừng chip · xem trạng thái · khởi động lại tại chỗ</small></div></div>
+        <div class="help" style="margin-top:0">Bo vẫn lắp trong tủ, có nguồn. Cắm ST‑Link (4 dây như bên dưới) rồi bấm Kết nối. App chỉ đọc trạng thái, tủ vẫn chạy bình thường cho đến khi bạn bấm khởi động lại.</div>
+        <div class="btn-row"><button class="btn" id="btnLiveOn">Kết nối khi đang chạy</button><button class="btn hidden" id="btnLiveSoft">Khởi động lại bo</button><button class="btn ghost hidden" id="btnLiveHard">RESET cứng</button><button class="btn ghost sm hidden" id="btnLiveOff">Ngắt</button></div>
+        <div class="help" id="liveInfo"></div>
+        <div id="liveState"></div>
+      </div>
+      <div class="card">
         <div class="step-head"><span class="step-no" style="background:var(--accent)"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chip"/></svg></span><div><h3>Chép chương trình bo bằng điện thoại</h3><small>ST‑Link V2 cắm vào điện thoại qua cáp OTG · bo CONNECT‑232‑485</small></div></div>
         <div class="diagram" style="font-size:12.5px;line-height:1.55;background:var(--surface-2,rgba(0,0,0,.03));border-radius:10px;padding:10px 12px;margin-bottom:10px">
           <b>Điện thoại</b> (USB‑C) → <b>OTG</b> → <b>ST‑Link V2</b> → 4 dây vào 4 lỗ nạp:<br>
@@ -2601,7 +2608,7 @@ function swdSrcRender(){
 function swdSrcImg(){ const v = $("swdSrc").value; if (v === "master") return {img: MASTER_IMG, name:"Chương trình gốc CONNECT V8.0"}; const x = swdSaved.all()[+v.slice(1)]; return x ? {img: fwImage(x), name: "Bản sao " + x.name} : null; }
 function swdBtns(){ $("btnSwdRead").disabled = $("btnSwdWrite").disabled = busy; }
 async function swdRun(names, fn){
-  if (busy) return; await busyOn(); swdBtns(); $("swdResult").innerHTML = "";
+  if (busy) return; if (liveTimer) liveStop(false); await busyOn(); swdBtns(); $("swdResult").innerHTML = "";
   const L = stepList($("swdSteps"), names);
   try{ await fn(L); }
   catch(e){ const r = L.find(x => x.className === "run") || L.find(x => !x.className); if (r){ r.className = "bad"; } $("swdResult").innerHTML = resultBox(false, "Chưa xong", esc(e.message || String(e))); plog("[ST-Link] lỗi: " + (e.message || e)); try{ await swdRelease(false); }catch(_){} }
@@ -2665,6 +2672,64 @@ $("swdSaved").addEventListener("click", e => {
   if (x && confirm("Xóa bản sao " + a[+x.dataset.swddel].name + "?")){ a.splice(+x.dataset.swddel, 1); swdSaved.save(a); swdSrcRender(); }
 });
 swdSrcRender();
+/* ============ Kết nối khi bo đang chạy (không reset, không dừng chip) + khởi động lại tại chỗ ============ */
+let liveTimer = null, livePrev = null, liveAct = {};
+async function swdAttach(){
+  if (!navigator.usb) throw new Error("Trình duyệt chưa hỗ trợ USB. Dùng Chrome trên Android, cắm ST‑Link qua cáp OTG.");
+  const known = (await navigator.usb.getDevices()).filter(d => d.vendorId === 0x0483);
+  const dev = known[0] || await navigator.usb.requestDevice({filters: STLink.FILTERS});
+  if (swd) await swd.close();
+  swd = new STLink(dev); await swd.open();
+  const v = await swd.version(); await swd.leaveMode();
+  const volt = await swd.voltage();
+  if (volt != null && volt < 1.5) throw new Error(`Không thấy điện áp bo (${volt.toFixed(2)} V). Bo chưa có nguồn hoặc dây GND chưa nối.`);
+  let id = 0, last = null;
+  for (const div of [1, 7, 40]){ try{ await swd.freq(div); await swd.enterSwd(); id = await swd.idcode(); if (id) break; }catch(e){ last = e; try{ await swd.exitDebug(); await swd.leaveMode(); }catch(_){} } }
+  if (!id) throw new Error("Chip không trả lời qua SWD" + (last ? " (" + last.message + ")" : "") + ". Kiểm tra dây SWDIO (46), SWCLK (49), GND.");
+  const dev_id = (await swd.rd32(0xE0042000)) & 0xFFF;
+  return {volt, dev_id, stl:`V${v.st}J${v.jtag}`};
+}
+function liveSet(on){ $("btnLiveOn").classList.toggle("hidden", on); ["btnLiveSoft","btnLiveHard","btnLiveOff"].forEach(id => $(id).classList.toggle("hidden", !on)); }
+async function liveTick(){
+  if (!swd || busy) return;
+  try{
+    const dh = await swd.rd32(DHCSR), cfgr = await swd.rd32(0x40021004);
+    const cnt = await swd.readMem(0x200003D0, 16), idx = await swd.readMem(0x200002B0, 20);
+    const running = livePrev ? [...cnt].some((x, i) => x !== livePrev.cnt[i]) : null;
+    for (const u of DG_UARTS){ const a = livePrev ? STLink.le(livePrev.idx, u.idx) : 0, b = STLink.le(idx, u.idx); liveAct[u.k] = (liveAct[u.k] || 0) * 0.8 + ((a !== b || b) ? 1 : 0); }
+    livePrev = {cnt, idx};
+    const lock = !!(dh & (1 << 19)), halted = !!(dh & (1 << 17)), xtal = ((cfgr >> 2) & 3) === 2;
+    const st = lock ? ["bad", "TREO (lockup)"] : halted ? ["warn", "Đang dừng"] : running === false ? ["bad", "Vòng lặp đứng yên"] : running ? ["ok", "Đang chạy bình thường"] : ["na", "Đang đọc…"];
+    $("liveState").innerHTML = `<div class="dgmap">${dgBlock("l-run", "Chương trình", "", st[0], st[1])}${dgBlock("l-xtal", "Xung nhịp", xtal ? "72 MHz (thạch anh tốt)" : "8 MHz nội (thạch anh?)", xtal ? "ok" : "warn")}</div>
+      <div class="help" style="margin:10px 0 4px;font-weight:700">Dữ liệu vào các cổng (cập nhật mỗi giây)</div>
+      <div class="dgmap">${DG_UARTS.map(u => dgBlock("l-" + u.k, u.k + " · " + u.role, "chân chip " + u.pins(0), liveAct[u.k] > 0.15 ? "ok" : "idle", liveAct[u.k] > 0.15 ? "Có dữ liệu vào" : "Chưa có dữ liệu")).join("")}</div>
+      <div class="help">Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}</div>`;
+  }catch(e){ $("liveState").innerHTML = hint("warn", "Mất kết nối ST‑Link: " + esc(e.message) + ". Kiểm tra dây rồi bấm Kết nối lại."); liveStop(false); }
+}
+function liveStop(exit = true){ clearInterval(liveTimer); liveTimer = null; livePrev = null; liveAct = {}; liveSet(false); if (exit && swd) swd.exitDebug(); }
+$("btnLiveOn").onclick = async () => {
+  if (busy) return; await busyOn(); $("liveState").innerHTML = "";
+  try{
+    const i = await swdAttach();
+    $("liveInfo").innerHTML = `ST‑Link ${i.stl} · bo ${i.volt == null ? "?" : i.volt.toFixed(2) + " V"} · chip ${PIDS[i.dev_id] || "0x" + i.dev_id.toString(16)} · <b>bo vẫn chạy, không bị reset</b>`;
+    liveSet(true); liveTimer = setInterval(liveTick, 1000); setTimeout(liveTick, 50);
+  }catch(e){ $("liveInfo").innerHTML = resultBox(false, "Chưa kết nối được", esc(e.message)); }
+  finally{ busyOff(); }
+};
+$("btnLiveSoft").onclick = async () => {
+  if (!swd) return;
+  const ok = await dialog({title:"Khởi động lại bo?", html:"Chip khởi động lại như khi nhấn nút RESET (khoảng 1–2 giây). Tủ mất kết nối trung tâm trong lúc này.", actions:[{text:"Hủy", value:false, cls:"ghost"}, {text:"Khởi động lại", value:true}]});
+  if (!ok) return;
+  try{ await swd.wr32(AIRCR, 0x05FA0004); livePrev = null; toast("Đã gửi lệnh khởi động lại", "ok"); }catch(e){ toast("Không gửi được: " + e.message, "err"); }
+};
+$("btnLiveHard").onclick = async () => {
+  if (!swd) return;
+  const ok = await dialog({title:"Nhấn RESET cứng?", html:"App kéo chân RST (chân 7) xuống rồi thả, giống nhấn nút RESET trên bo. Dùng khi khởi động lại thường không ăn.", actions:[{text:"Hủy", value:false, cls:"ghost"}, {text:"Nhấn RESET", value:true}]});
+  if (!ok) return;
+  try{ await swd.nrst(0); await sleep(300); await swd.nrst(1); await sleep(200); try{ await swd.enterSwd(); }catch(_){} livePrev = null; toast("Đã nhấn RESET", "ok"); }catch(e){ toast("Không gửi được: " + e.message, "err"); }
+};
+$("btnLiveOff").onclick = () => { liveStop(true); $("liveInfo").innerHTML = "Đã ngắt ST‑Link, bo vẫn chạy."; $("liveState").innerHTML = ""; };
+
 /* ============ Kiểm tra tổng thể: modem KNTT (cáp RS232) + bộ điều khiển (ST‑Link) → báo khối hư trên board ============
    Bộ điều khiển CONNECT‑232‑485 (STM32F103RC), theo phân tích chương trình gốc:
    – Khởi động: bật thạch anh ngoài (HSE 8 MHz) → PLL ×9 = 72 MHz. Thạch anh hỏng: chip chạy 8 MHz nội, sai tốc độ cổng.
@@ -2678,7 +2743,7 @@ const DG_UARTS = [
   {k:"UART5",  base:0x40005000, idx:16, baud:"9600", role:"gửi chữ start/active…", pins:() => "53/54 (PC12/PD2)"}];
 const dgState = {modem:{}, ctrl:{}};
 const DG_COL = {ok:"var(--done)", bad:"var(--err)", warn:"var(--warn,#d89b00)", na:"var(--text-2)"};
-function dgBlock(id, title, sub, st){ const s = st || "na"; return `<div class="dgb dgb-${s}" data-dg="${id}"><b>${title}</b><small>${sub || ""}</small><i>${({ok:"Tốt", bad:"Hư / lỗi", warn:"Cần xem", na:"Chưa kiểm", idle:"Bật, chưa có dữ liệu"})[s]}</i></div>`; }
+function dgBlock(id, title, sub, st, lab){ const s = st || "na"; return `<div class="dgb dgb-${s}" data-dg="${id}"><b>${title}</b><small>${sub || ""}</small><i>${lab || ({ok:"Tốt", bad:"Hư / lỗi", warn:"Cần xem", na:"Chưa kiểm", idle:"Bật, chưa có dữ liệu"})[s]}</i></div>`; }
 function dgRender(){
   const m = dgState.modem, c = dgState.ctrl;
   $("dgModemMap").innerHTML = `<div class="dgmap">${dgBlock("m-pwr", "Nguồn modem", "đèn nguồn", m.pwr)}${dgBlock("m-rs", "Cổng RS232", "đầu DB9 · IC RS232", m.rs)}${dgBlock("m-mcu", "Vi xử lý / menu", "trả lời lệnh hi", m.mcu)}${dgBlock("m-cfg", "Cấu hình", "server · port · password", m.cfg)}${dgBlock("m-net", "4G · SIM · ăng‑ten", "xem đèn, hỏi trung tâm", m.net)}</div>`;
@@ -2740,6 +2805,7 @@ $("btnDgModem").onclick = async () => {
 
 $("btnDgCtrl").onclick = async () => {
   if (busy) return;
+  if (liveTimer) liveStop(false);
   const c = dgState.ctrl = {uart:{}}; dgRender();
   const L = stepList($("dgCtrlSteps"), ["ST‑Link và nguồn 3,3 V của bo", "Chip STM32 qua 4 lỗ nạp", "Chương trình trong flash", "Chạy thử: thạch anh, xung nhịp 72 MHz", "Vòng lặp chương trình", "5 cổng nối tiếp", "Dữ liệu vào các cổng (10 giây)"]);
   await busyOn(); $("btnDgModem").disabled = $("btnDgCtrl").disabled = true;
