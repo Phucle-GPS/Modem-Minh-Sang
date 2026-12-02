@@ -23,3 +23,4 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 - Giao diện mới “Lên đèn”: nền trời chạng vạng, màu đèn natri, ngọn đèn ở thanh kết nối sáng khi cắm thiết bị.
 - Màn hình trung tâm: logo SAPULICO ở giữa, chạm để xoè 8 mục; mục được chọn sáng màu đèn. Chạm logo nhỏ trên đầu trang để quay lại.
 - Sổ tay nhanh: nút sách góc phải, 9 trang lật, mỗi trang có nút Mở mục này.
+- Nút Xóa chương trình: bo điều khiển TM‑T (xóa sạch chip, gỡ khóa đọc, cài lại); modem TM‑T xóa cấu hình và cài lại theo mã tủ; Slight định danh lại.

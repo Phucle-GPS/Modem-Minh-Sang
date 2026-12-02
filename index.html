@@ -261,6 +261,7 @@ nav button.active::after{transform:rotate(-45deg) scale(1)}
 .dgb-warn{border-color:#d89b00}.dgb-warn i{background:#d89b00;color:#fff}
 .dg-entry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:14px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--text)}
 .dg-entry b{display:block;font-size:14.5px}.dg-entry small{color:var(--text-2);font-size:12px}
+.danger-btn{background:transparent!important;color:var(--err)!important;border:1.5px solid var(--err)!important}
 .vend-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;letter-spacing:.3px;margin-right:5px;vertical-align:1px}
 .src-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer}
 .src-card:active{background:var(--surface-2)}
@@ -605,6 +606,15 @@ nav button.active::after{transform:none;opacity:1}
         <ul class="timeline" id="steps"></ul>
         <div id="cmpBox"></div>
       </div>
+      <div class="sec-title">Modem lỗi, treo, khởi động không lên</div>
+      <div class="card">
+        <ol style="margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6">
+          <li><b>Khởi động lại:</b> rút nguồn modem 15 giây rồi cấp lại.</li>
+          <li><b>Xóa cấu hình cũ và cài lại:</b> bấm nút bên dưới, chọn tủ, bấm <b>Ghi</b>. App ghi đè toàn bộ server, port, password theo mã tủ rồi đọc lại kiểm tra.</li>
+          <li>Modem không trả lời menu dù đã khởi động lại: chương trình gốc trong modem hỏng. App không nạp được chương trình gốc của modem (hãng không cung cấp file), cần <b>thay modem</b> rồi cài theo bước 2.</li>
+        </ol>
+        <div class="btn-row"><button class="btn danger-btn" id="btnModemRe">Xóa cấu hình và cài lại theo mã tủ</button></div>
+      </div>
     </section>
 
     <!-- ========== THƯ VIỆN ========== -->
@@ -734,6 +744,15 @@ nav button.active::after{transform:none;opacity:1}
       </div>
       <div class="sec-title">Theo quận</div>
       <div class="card" id="slStats"></div>
+      <div class="sec-title">Modem / board 4G Slight lỗi, treo</div>
+      <div class="card">
+        <ol style="margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6">
+          <li><b>Khởi động lại:</b> rút nguồn tủ điều khiển 15 giây rồi cấp lại.</li>
+          <li><b>Cài lại (định danh lại):</b> mở app <b>Kết nối thông minh</b>, chọn tủ, định danh lại và chọn đúng <b>Mã tủ</b> (tra ở ô bên trên). Đây là cách xóa thông tin cũ và nạp lại cho board Slight.</li>
+          <li>Không còn thấy board trong danh sách Bluetooth: board hỏng → thay board mới, định danh board mới, báo trung tâm sửa <b>Client ID</b> trong Citisys Cabinet (tab Cài đặt tủ có sẵn thông số).</li>
+        </ol>
+        <div class="btn-row"><a class="btn danger-btn" id="btnSlRe" style="text-decoration:none">Định danh lại trên app Kết nối thông minh</a><button class="btn ghost" id="btnSlReSetup">Thông số Cài đặt tủ</button></div>
+      </div>
       <div class="sec-title">Nguồn dùng cho modem Slight</div>
       <div id="slSrcList"></div>
       <div class="btn-row" style="margin-top:6px">
@@ -917,6 +936,8 @@ nav button.active::after{transform:none;opacity:1}
         </ol>
         <div class="field"><label>Chương trình sẽ nạp</label><select id="swdSrc"></select></div>
         <div class="btn-row"><button class="btn ghost" id="btnSwdRead">Đọc bo cũ</button><button class="btn" id="btnSwdWrite">Nạp vào bo mới</button></div>
+        <button class="btn danger-btn" id="btnSwdErase" style="margin-top:8px">Xóa chương trình</button>
+        <div class="help" style="margin-top:4px">Dùng khi bo lỗi, treo, khởi động lại không được hoặc chip bị khóa: app xóa sạch chip (gỡ cả khóa đọc nếu có), sau đó bấm <b>Nạp vào bo mới</b> để cài lại.</div>
         <ul class="timeline" id="swdSteps"></ul>
         <div id="swdResult"></div>
         <div class="help" style="font-size:11.5px;color:var(--text-2);margin-top:8px">App chỉ nạp chip <b>STM32F103RC</b> (mã 0x414), không gỡ khóa đọc, chỉ nạp chương trình gốc hoặc bản sao đọc từ bo cùng loại. Bo cũ chết hẳn thì bo mới nhận cài đặt của bản gốc; nếu trung tâm cần cài đặt riêng, gọi trung tâm kiểm tra sau khi lắp.</div>
@@ -2186,6 +2207,8 @@ function renderSources(){
       <div class="ov-row"><span class="k">✓ Giải mã giá trị đọc trên SCADA</span><span class="v" style="font-weight:500">tab Dữ liệu → bấm vào biến</span></div>
       <div class="ov-row"><span class="k">✓ Kênh, Device, vùng D/M của tủ</span><span class="v" style="font-weight:500">Modem KNTT → Cài đặt tủ</span></div>
       <div class="ov-row"><span class="k">✗ Đọc / nạp trực tiếp bo trong tủ bằng cáp</span><span class="v" style="font-weight:500">chưa có tài liệu cổng và lệnh của bo</span></div>
+      <div class="ov-row"><span class="k">✗ Xóa / cài lại chương trình bo</span><span class="v" style="font-weight:500">chưa có công cụ và file chương trình của Citisys</span></div>
+      <div class="help" style="margin-top:10px"><b>Bo Slight lỗi, treo:</b> (1) rút nguồn tủ 15 giây rồi cấp lại; (2) xem trạng thái PLC · PM · LC trên app Kết nối thông minh; (3) vẫn lỗi: liên hệ Citisys nạp lại hoặc thay bo, sau đó định danh lại ở mục Modem KNTT Slight.</div>
       <a class="btn ghost sm" href="${CITISYS_INTENT}" style="text-decoration:none;margin-top:10px">Mở app Kết nối thông minh</a></div>` : "";
   if (vendor === "sl"){
     const fm = all.filter(s => ["modem","both"].includes(assignOf(s))), rm = fm.filter(s => s.id !== "sl-thongke" && (!s.placeholder || (s.files && s.files !== "(chưa có)")));
@@ -2806,7 +2829,7 @@ function swdSrcRender(){
   $("swdSaved").innerHTML = a.length ? a.map((x, i) => `<div class="ov-row"><span class="k">${esc(x.name)}<br><small class="mono" style="color:var(--text-2)">${esc(x.at)} · ${esc(x.hash || "")}</small></span><span class="v"><button class="link-btn" data-swddl="${i}">Tải .bin</button> · <button class="link-btn" data-swddel="${i}" style="color:var(--err)">Xóa</button></span></div>`).join("") : `<div class="empty" style="padding:10px">Chưa có bản sao nào. Cắm bo cũ còn chạy, bấm “Đọc bo cũ”.</div>`;
 }
 function swdSrcImg(){ const v = $("swdSrc").value; if (v === "master") return {img: MASTER_IMG, name:"Chương trình gốc CONNECT V8.0"}; const x = swdSaved.all()[+v.slice(1)]; return x ? {img: fwImage(x), name: "Bản sao " + x.name} : null; }
-function swdBtns(){ $("btnSwdRead").disabled = $("btnSwdWrite").disabled = busy; }
+function swdBtns(){ $("btnSwdRead").disabled = $("btnSwdWrite").disabled = $("btnSwdErase").disabled = busy; }
 async function swdRun(names, fn){
   if (busy) return; if (liveTimer) liveStop(false); await busyOn(); swdBtns(); $("swdResult").innerHTML = "";
   const L = stepList($("swdSteps"), names);
@@ -2832,6 +2855,44 @@ $("btnSwdRead").onclick = () => swdRun(["Kết nối ST‑Link", "Nhận dạng 
   $("swdResult").innerHTML = resultBox(true, "Đã sao chép bo cũ", `${what}<br>Mã kiểm tra: <span class="mono">${h}</span><br>Chọn bản sao này ở ô “Chương trình sẽ nạp” để nạp cho bo mới.`);
   plog(`[ST-Link] đọc bo ${name} · ${h}`);
 });
+/* Xóa chương trình: xóa toàn bộ flash; chip bị khóa đọc thì gỡ khóa (chip tự xóa sạch) */
+async function swdBlankCheck(onp){ for (let a = 0; a < SWD_SIZE; a += 1024){ const r = await swd.readMem(SWD_FLASH + a, 1024); onp && onp(a + 1024); for (let i = 0; i < 1024; i++) if (r[i] !== 0xFF) return SWD_FLASH + a + i; } return -1; }
+async function swdUnprotect(){
+  await swdUnlock();
+  await swd.wr32(0x40022008, 0x45670123); await swd.wr32(0x40022008, 0xCDEF89AB);
+  if (!(await swd.rd32(FL.CR) & 0x200)) throw new Error("Không mở được vùng cài đặt bảo vệ (option bytes)");
+  await swd.wr32(FL.CR, 0x220); await swd.wr32(FL.CR, 0x260); await swdWaitBusy(20000);
+  await swd.wr32(FL.CR, 0x210); await swd.writeMem16(0x1FFFF800, new Uint8Array([0xA5, 0x5A])); await swdWaitBusy(20000);
+  await swd.wr32(FL.CR, 0x80);
+  await swd.wr32(AIRCR, 0x05FA0004); await sleep(300);
+}
+$("btnSwdErase").onclick = async () => {
+  const ok = await dialog({title:"Xóa chương trình của bo?", html:`App sẽ <b>xóa sạch</b> chương trình và cài đặt trong chip đang cắm. Bo sẽ <b>ngừng hoạt động</b> cho đến khi bạn bấm <b>Nạp vào bo mới</b> để cài lại.<br><br>Nếu chip đang bị khóa đọc, app gỡ khóa; chip tự xóa sạch khi gỡ.<br><br>Muốn giữ cài đặt riêng của tủ: bấm Hủy, dùng <b>Đọc bo cũ</b> trước (nếu bo còn đọc được).`, actions:[{text:"Hủy", value:false, cls:"ghost"}, {text:"Xóa sạch chip", value:true}]});
+  if (!ok) return;
+  await swdRun(["Kết nối ST‑Link", "Nhận dạng chip", "Xóa chip", "Kiểm tra chip đã trống"], async L => {
+    L[0].className = "run"; const info = await swdConnect(L);
+    if (info.dev_id !== 0x414){ L[1].className = "bad"; throw new Error(`Chip không đúng loại (mã 0x${info.dev_id.toString(16)}). App chỉ xóa STM32F103RC của bo CONNECT.`); }
+    L[2].className = "run";
+    if (info.rdp){
+      L[2].textContent = "Gỡ khóa đọc (chip tự xóa sạch)…";
+      await swdUnprotect();
+      await sleep(500); const again = await swdConnect(L);
+      if (again.rdp) throw new Error("Chưa gỡ được khóa đọc. Tắt nguồn bo 10 giây, cấp lại rồi bấm Xóa chương trình lần nữa.");
+    } else {
+      await swdUnlock(); await swd.wr32(FL.SR, 0x34);
+      await swd.wr32(FL.CR, 0x04); await swd.wr32(FL.CR, 0x44); await swdWaitBusy(20000); await swd.wr32(FL.CR, 0x80);
+    }
+    L[2].className = "ok"; L[2].textContent = info.rdp ? "Đã gỡ khóa đọc và xóa chip" : "Đã xóa chip";
+    L[3].className = "run";
+    const bad = await swdBlankCheck(n => { L[3].textContent = `Kiểm tra chip trống: ${Math.round(n / 1024)}/256 KB`; });
+    if (bad >= 0) throw new Error(`Còn dữ liệu ở ${hex8(bad)}. Bấm Xóa chương trình lần nữa.`);
+    L[3].className = "ok"; L[3].textContent = "Chip trống hoàn toàn (256 KB)";
+    try{ await swd.exitDebug(); }catch(_){}
+    $("swdResult").innerHTML = resultBox(true, "Đã xóa chương trình", `Bo hiện <b>chưa có chương trình</b>. Chọn chương trình ở ô “Chương trình sẽ nạp” rồi bấm <b>Nạp vào bo mới</b> để cài lại.`) + `<button class="btn" id="btnSwdReinstall" style="margin-top:8px">Cài lại ngay</button>`;
+    $("btnSwdReinstall").onclick = () => $("btnSwdWrite").click();
+    plog("[ST-Link] xóa chương trình bo" + (info.rdp ? " (gỡ khóa đọc)" : ""));
+  });
+};
 $("btnSwdWrite").onclick = async () => {
   const src = swdSrcImg(); if (!src) return toast("Chọn chương trình sẽ nạp", "err");
   const ok = await dialog({title:"Nạp chương trình vào bo mới?", html:`Sẽ <b>xóa toàn bộ</b> chip đang cắm rồi nạp <b>${esc(src.name)}</b>.<br><br>Chỉ làm với <b>bo mới hoặc bo cần thay</b>. Bo đang chạy tốt ở tủ khác thì đừng cắm vào.`, actions:[{text:"Hủy", value:false, cls:"ghost"}, {text:"Xóa và nạp", value:true}]});
@@ -2843,7 +2904,7 @@ $("btnSwdWrite").onclick = async () => {
     if (swd.ver.jtag < 26){ L[0].className = "bad"; throw new Error(`ST‑Link firmware V2J${swd.ver.jtag} quá cũ để nạp. Cập nhật bằng STM32CubeProgrammer → Firmware upgrade (cần V2J26 trở lên).`); }
     if (!PIDS[info.dev_id] || info.dev_id !== 0x414) throw new Error(`Chip không đúng loại (mã 0x${info.dev_id.toString(16)}). Bo CONNECT dùng STM32F103RC (0x414). App dừng để tránh nạp nhầm.`);
     if (info.fkb && info.fkb < 256) throw new Error(`Chip chỉ có ${info.fkb} KB flash, cần 256 KB.`);
-    if (info.rdp) throw new Error("Chip đang bị khóa đọc. App không gỡ khóa (thao tác đó cần máy tính và xóa sạch chip). Dùng STM32CubeProgrammer để gỡ trước, hoặc dùng bo khác.");
+    if (info.rdp) throw new Error("Chip đang bị khóa đọc. Bấm “Xóa chương trình” để gỡ khóa và xóa sạch chip, rồi nạp lại.");
     L[2].className = "run"; await swdUnlock(); await swd.wr32(FL.SR, 0x34);
     await swd.wr32(FL.CR, 0x04); await swd.wr32(FL.CR, 0x44); await swdWaitBusy(20000); await swd.wr32(FL.CR, 0);
     L[2].className = "ok"; L[2].textContent = "Đã xóa chip";
@@ -3468,6 +3529,11 @@ const BOOK = [
     "Bấm một biến, nhập số đang thấy trên SCADA để <b>giải mã</b>.",
     "Mã lỗi tủ 0–5 và lỗi đồng hồ điện 1–17 có sẵn.",
     "Xem trạng thái tại tủ: app Kết nối thông minh."]},
+  {t:"Xóa và cài lại", s:"Thiết bị lỗi, treo, không khởi động lại được", go:() => { hubGo("tmt", "ctrl"); showTab("chip"); }, li:[
+    "<b>Bo điều khiển TM‑T:</b> Chép bo → <b>Xóa chương trình</b> (gỡ cả khóa đọc) → <b>Cài lại ngay</b>.",
+    "<b>Modem TM‑T:</b> rút nguồn 15 giây; vẫn lỗi → <b>Xóa cấu hình và cài lại theo mã tủ</b>.",
+    "<b>Slight:</b> rút nguồn 15 giây → <b>định danh lại</b> trên app Kết nối thông minh.",
+    "Muốn giữ cài đặt riêng: <b>Đọc bo cũ</b> trước khi xóa."]},
   {t:"Lưu ý an toàn", s:"Đọc trước khi ra tủ", li:[
     "Không để <b>2 modem cùng một port</b>: cả hai mất kết nối.",
     "Không cắm cáp RS232 vào <b>đầu trắng 4 chân</b> (TTL).",
@@ -3505,6 +3571,16 @@ $("book").addEventListener("click", e => {
   $("bk").addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) bkTurn(bkI + (dx < 0 ? 1 : -1)); }); }
 addEventListener("keydown", e => { if (!$("book").classList.contains("show")) return; if (e.key === "ArrowRight") bkTurn(bkI + 1); if (e.key === "ArrowLeft") bkTurn(bkI - 1); if (e.key === "Escape") bkClose(); });
 
+
+$("btnModemRe").onclick = () => {
+  const code = $("dgCode") && $("dgCode").value.trim();
+  showTab("manual");
+  if (code){ $("mCode").value = code; $("mCode").dispatchEvent(new Event("input")); }
+  setTimeout(() => { $("mCode").focus(); $("mCode").scrollIntoView({block:"center"}); }, 150);
+  toast("Chọn tủ rồi bấm Ghi: app ghi đè cấu hình cũ của modem", "ok");
+};
+$("btnSlRe").href = CITISYS_INTENT;
+$("btnSlReSetup").onclick = () => showTab("slsetup");
 const TITLES = {modem:"System Lightning", ctrl:"System Lightning"};
 const HOME = {modem:"clone", ctrl:"ctrl"};
 const homeTab = m => vendor === "sl" ? (m === "modem" ? "slmodem" : "ctrl") : HOME[m];
