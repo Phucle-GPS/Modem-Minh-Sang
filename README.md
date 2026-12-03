@@ -25,3 +25,7 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 - Sổ tay nhanh: nút sách góc phải, 9 trang lật, mỗi trang có nút Mở mục này.
 - Nút Xóa chương trình: bo điều khiển TM‑T (xóa sạch chip, gỡ khóa đọc, cài lại); modem TM‑T xóa cấu hình và cài lại theo mã tủ; Slight định danh lại.
 - Sổ tay: trang Cài đặt đồng hồ đa năng Selec MFM383A (đặt CT), có sơ đồ 4 phím.
+- Admin vân tay (WebAuthn): ghi / xóa / khởi động lại thiết bị cần vân tay Admin; tùy chọn khóa cả app.
+- Nút bánh răng (Cài đặt): Admin vân tay, thời gian mở khóa, giao diện sáng/tối, giọng đọc dẫn đường, cập nhật dữ liệu tủ, sao lưu / nhập / xóa dữ liệu.
+- Maps: bản đồ 1.690 tủ (OpenStreetMap), định vị, tủ gần nhất, chỉ đường lộ trình ngắn nhất (OSRM) và đọc dẫn đường tiếng Việt; nút mở Google Maps.
+- v32: ô tìm tủ ngay màn hình logo (chọn tủ là mở Maps chỉ đường), mũi tên hướng rẽ + giọng đọc, chấm định vị có hướng đi, gán vị trí tủ trên bản đồ (Admin); ô Hướng dẫn thay bằng Maps, góc phải là nút Cài đặt.
