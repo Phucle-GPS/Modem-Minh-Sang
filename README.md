@@ -24,3 +24,4 @@ Sau đó mở từ icon như app thường, dùng được cả khi không có m
 - Màn hình trung tâm: logo SAPULICO ở giữa, chạm để xoè 8 mục; mục được chọn sáng màu đèn. Chạm logo nhỏ trên đầu trang để quay lại.
 - Sổ tay nhanh: nút sách góc phải, 9 trang lật, mỗi trang có nút Mở mục này.
 - Nút Xóa chương trình: bo điều khiển TM‑T (xóa sạch chip, gỡ khóa đọc, cài lại); modem TM‑T xóa cấu hình và cài lại theo mã tủ; Slight định danh lại.
+- Sổ tay: trang Cài đặt đồng hồ đa năng Selec MFM383A (đặt CT), có sơ đồ 4 phím.
