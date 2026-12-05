@@ -463,6 +463,27 @@ nav button.active::after{transform:none;opacity:1}
 @keyframes glint{0%,55%,100%{opacity:0;transform:scale(.3) rotate(0)}70%{opacity:1;transform:scale(1) rotate(45deg)}85%{opacity:0;transform:scale(.5) rotate(90deg)}}
 @keyframes flag{0%,100%{transform:translateY(0) skewY(0) scaleY(1)}25%{transform:translateY(-5px) skewY(-5deg) scaleY(1.04)}50%{transform:translateY(0) skewY(0) scaleY(1)}75%{transform:translateY(4px) skewY(5deg) scaleY(.96)}}
 @media (prefers-reduced-motion:reduce){.hub-hint .fl,.hub-hint .glint{animation:none}}
+.mw-steps{margin:0 0 14px;padding:0 0 0 20px;font-size:14px;line-height:1.55;color:var(--text-2)}.mw-steps li{margin:2px 0}.mw-steps b{color:var(--ink)}
+.mw-adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.mw-adv>summary{cursor:pointer;padding:12px 0;font-size:13.5px;font-weight:600;color:var(--text-2);list-style:none}
+.mw-adv>summary::before{content:"▸ ";color:var(--sodium)}.mw-adv[open]>summary::before{content:"▾ "}
+.mw-ready{margin-top:10px;border-radius:14px;padding:12px 14px;background:rgba(46,157,106,.10);border:1px solid rgba(46,157,106,.45)}
+.mw-ready .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.mw-ready .row span:first-child{color:var(--text-2)}
+.mw-ready.bad{background:rgba(214,69,65,.10);border-color:rgba(214,69,65,.5)}
+.pc-zones{display:flex;flex-wrap:wrap;gap:6px}
+.pc-zones button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;font:600 13px/1 var(--mono,monospace)}
+.pc-zones button.on{background:var(--sodium);border-color:var(--sodium);color:#1b1206}
+.pc-sum{display:flex;gap:12px;font-size:13px;margin:10px 0 8px;flex-wrap:wrap}.pc-sum b{font-size:15px}
+.pc-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.pc-grid button{aspect-ratio:1;border-radius:6px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:600 11px/1 var(--mono,monospace);padding:0}
+.pc-grid button.used{border:0;background:rgba(47,111,208,.18);opacity:.75}
+.pc-grid button.free{border:1.5px solid #2E9D6A;color:#2E9D6A}
+.pc-grid button.sel{outline:2px solid var(--sodium);outline-offset:1px}
+.pc-box{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.5}
+.pc-box.ok{background:rgba(46,157,106,.12);border:1px solid rgba(46,157,106,.45)}
+.pc-box.bad{background:rgba(214,69,65,.10);border:1px solid rgba(214,69,65,.5)}
+.pc-box.info{background:rgba(47,111,208,.10);border:1px solid rgba(47,111,208,.4)}
+.pc-box .btn{margin-top:10px}
 .hub-clock{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),440px);display:flex;align-items:stretch;gap:14px;padding:12px 16px;border-radius:20px;
   background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(170,190,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#fff;font-variant-numeric:tabular-nums}
 .hc-l{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:1px solid rgba(170,190,255,.22)}
@@ -1395,9 +1416,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     <!-- ========== CÀI TAY ========== -->
     <section class="view" id="view-manual">
-      <div class="sec-title">Nhập thông số</div>
+      <div class="sec-title">Thay modem theo tên hoặc mã tủ</div>
       <div class="card">
-        <div class="field"><label>Chọn tủ (tên tủ, tên đường hoặc mã tủ)</label>
+        <ol class="mw-steps">
+          <li><b>Cắm cáp</b> vào modem mới, cấp nguồn, bấm <b>Kết nối</b> ở trên.</li>
+          <li><b>Gõ tên tủ hoặc mã tủ</b> và chọn trong gợi ý. App tự tính port, server, password.</li>
+          <li>Bấm <b>Ghi vào modem mới</b>. Lắp SIM của modem cũ (hoặc SIM mới có 3G/4G) rồi lắp vào tủ.</li>
+        </ol>
+        <div class="field"><label>Tên tủ, tên đường hoặc mã tủ</label>
           <div class="search-wrap" style="margin:0"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-search"/></svg>
           <input id="mCode" placeholder="vd: Đăng Hưng, Calmette, T002.02" autocomplete="off" autocorrect="off" spellcheck="false"></div>
           <div class="sug hidden" id="mSug"></div>
@@ -1405,6 +1431,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div id="mTuInfo"></div>
           <div class="help" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span id="tuSyncInfo"></span><button class="link-btn" id="btnTuSync" style="padding:0">Cập nhật từ app Thống Kê</button></div>
         </div>
+        <div id="mReady"></div>
+        <details class="mw-adv" id="mAdv"><summary id="mAdvSum">Thông số kết nối (nhập tay nếu tủ không có trong danh sách)</summary>
         <div class="grid2">
           <div class="field"><label>Port</label><input id="mPort" class="mono" inputmode="numeric" placeholder="19981"></div>
           <div class="field"><label>Giao thức</label><div class="seg" id="mProtoSeg"><button data-v="TCP" class="on">TCP</button><button data-v="UDP">UDP</button></div></div>
@@ -1415,8 +1443,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="field" id="mPwBox"><label>Password</label><input id="mPw" class="mono" maxlength="8" placeholder="T9981" autocapitalize="off"></div>
         </div>
         <div id="mZone"></div>
+        </details>
         <div class="btn-row">
-          <button class="btn new" id="btnManualWrite" disabled><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-write"/></svg>Ghi vào module</button>
+          <button class="btn new" id="btnManualWrite" disabled><svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-write"/></svg>Ghi vào modem mới</button>
         </div>
         <button class="link-btn" id="btnManualSrc">Dùng làm nguồn sao chép →</button>
         <ul class="timeline" id="mSteps"></ul>
@@ -1429,6 +1458,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <button class="btn ghost sm" id="btnReboot" disabled>Khởi động lại</button>
         </div>
         <div id="anyBox"></div>
+      </div>
+      <div class="sec-title">Kiểm tra port</div>
+      <div class="card">
+        <div class="field"><label>Nhập port hoặc mã tủ</label>
+          <input id="pcQ" class="mono" placeholder="vd 10022, T002.02, TM158.03" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+          <div class="help">Tra trong danh sách tủ có sẵn trong app, không kết nối server.</div></div>
+        <div id="pcRes"></div>
+        <div class="field" style="margin-top:12px"><label>Port còn trống theo khu vực (List)</label><div class="pc-zones" id="pcZones"></div></div>
+        <div id="pcGrid"></div>
+        <div class="help" id="pcNote"></div>
       </div>
     </section>
 
@@ -1451,7 +1490,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
       <div class="sec-title">Thao tác cần vân tay Admin</div>
       <div class="card">
-        <div class="ov-row"><span class="k">Ghi cấu hình modem</span><span class="v" style="font-weight:500">Nạp module mới · Cài tay · Cài lại</span></div>
+        <div class="ov-row"><span class="k">Ghi cấu hình modem</span><span class="v" style="font-weight:500">Nạp module mới · Thay modem · Cài lại</span></div>
         <div class="ov-row"><span class="k">Khởi động lại modem</span><span class="v" style="font-weight:500">Terminal · lệnh khởi động lại</span></div>
         <div class="ov-row"><span class="k">Nạp / xóa chương trình bo</span><span class="v" style="font-weight:500">Chép bo · Nạp vào bo mới · Xóa chương trình</span></div>
         <div class="ov-row"><span class="k">Khởi động lại bo</span><span class="v" style="font-weight:500">Kết nối khi đang chạy · Khởi động lại / RESET cứng</span></div>
@@ -1852,7 +1891,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button data-tab="slsetup" data-mode="modem" data-vend="sl"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sliders"/></svg>Cài đặt tủ</button>
     <button data-tab="clone" data-mode="modem" data-vend="tmt" class="active"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"/></svg>Sao chép</button>
     <button data-tab="lib" data-mode="modem" data-vend="tmt"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-lib"/></svg>Thư viện</button>
-    <button data-tab="manual" data-mode="modem" data-vend="tmt"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sliders"/></svg>Cài tay</button>
+    <button data-tab="manual" data-mode="modem" data-vend="tmt"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sliders"/></svg>Thay modem</button>
     <button data-tab="term" data-mode="modem ctrl"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-term"/></svg>Terminal</button>
     <button data-tab="src" data-mode="modem ctrl"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-folder"/></svg>Nguồn</button>
   </nav>
@@ -1946,7 +1985,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   <details><summary><span class="n">5</span>Module cũ hỏng, không đọc được</summary><div class="bd"><ul>
     <li>Tủ đã từng đọc: bấm <b>Chọn từ thư viện</b> ở Bước 1, rồi nạp như bình thường.</li>
-    <li>Tủ chưa có trong Thư viện: vào tab <b>Cài tay</b>, nhập port của tủ (xem trên máy chủ TCP_IP_Connect), rồi ghi vào module.</li>
+    <li>Tủ chưa có trong Thư viện: vào tab <b>Thay modem</b>, nhập port của tủ (xem trên máy chủ TCP_IP_Connect), rồi ghi vào module.</li>
     <li>Nên đọc sẵn tất cả các tủ đang chạy tốt để có thông số khi cần.</li></ul></div></details>
 
   <details><summary><span class="n">6</span>Thư viện và chia sẻ</summary><div class="bd"><ul>
@@ -2425,6 +2464,57 @@ function searchTu(q, idx = TU_IDX){
   return res.sort((a, b) => sc(b) - sc(a) || a.r[0].localeCompare(b.r[0])).slice(0, 8).map(it => it.r);
 }
 const tuLabel = t => `${t[1]} (${t[0]})`;
+/* ===== Kiểm tra port TM-T (tra danh sách tủ, không đụng server) ===== */
+const PC = {list:null, sel:null};
+const pcTu = t => `<b>${esc(t[1])}</b> · <span class="mono">${esc(t[0])}</span><br><small>${esc([t[7], t[5], t[6]].filter(Boolean).join(", "))}${t[11] ? " · " + esc(t[11]) : ""}</small>`;
+function pcInfo(port){ const k = calcPort(port); return k && k.kind === "list" ? `Server <span class="mono">${k.host}</span> · password <span class="mono">${k.pw}</span> · List ${k.list} vị trí ${k.stt}` : ""; }
+function pcUseBtn(port, code){ return `<button class="btn sm" data-pcuse="${port}" data-pccode="${esc(code || "")}">Dùng port ${port} để cài modem</button>`; }
+function pcCheck(){
+  const v = $("pcQ").value.trim().toUpperCase(), out = $("pcRes"); PC.sel = null;
+  if (!v){ out.innerHTML = ""; pcGrid(); return; }
+  let port, code = null, msg = "";
+  if (/^\d{5}$/.test(v)){
+    port = v; const k = calcPort(v);
+    if (!k || k.kind !== "list"){ out.innerHTML = `<div class="pc-box bad">Port ${v} không thuộc dải port tủ TM‑T (10001–19999 theo List).</div>`; return; }
+  } else {
+    const c = parseCode(v);
+    if (!c){ out.innerHTML = ""; return; }
+    if (!c.ok){ out.innerHTML = `<div class="pc-box bad">${esc(c.msg)}</div>`; return; }
+    port = c.port; code = c.code; msg = `<div class="help" style="margin:0 0 6px">${c.explain}</div>`;
+  }
+  const own = TU_BY_PORT[port], L = calcPort(port).list;
+  if (own && code && own[0] !== code){
+    out.innerHTML = msg + `<div class="pc-box bad">⚠ <b>Trùng port ${port}</b>. Port này đang thuộc tủ:<br>${pcTu(own)}<br><small>Mã ${esc(code)} và ${esc(own[0])} tính ra cùng một port. Không lắp 2 modem chung 1 port: hỏi trung tâm cấp lại mã tủ.</small></div>`;
+  } else if (own){
+    out.innerHTML = msg + `<div class="pc-box info">Port <b class="mono">${port}</b> đang thuộc tủ:<br>${pcTu(own)}<br><small>${pcInfo(port)}</small><br><small>Thay modem cho chính tủ này thì dùng port này.</small><br>${pcUseBtn(port, own[0])}</div>`;
+  } else {
+    out.innerHTML = msg + `<div class="pc-box ok">✓ Port <b class="mono">${port}</b> <b>chưa có tủ nào</b> trong danh sách.<br><small>${pcInfo(port)}</small><br><small>Danh sách tủ cập nhật ${esc(TU_AT || "?")}, có thể chưa có tủ vừa lắp: gọi trung tâm xác nhận port đã mở trước khi lắp.</small><br>${pcUseBtn(port, code)}</div>`;
+  }
+  PC.sel = port; if (L && L !== PC.list){ PC.list = L; pcZones(); } pcGrid();
+}
+function pcZones(){
+  const ls = [...new Set([...TU_LISTS, ...ZONES])].filter(l => /^\d\d$/.test(l)).sort();
+  if (!PC.list) PC.list = ls[0];
+  $("pcZones").innerHTML = ls.map(l => { const n = TU.filter(r => calcPort(r[9])?.list === l).length; return `<button data-pcl="${l}" class="${l === PC.list ? "on" : ""}">${l}<small style="font-weight:500;opacity:.7"> · ${n} tủ</small></button>`; }).join("");
+}
+function pcGrid(){
+  const L = PC.list; if (!L) return;
+  const base = 10000 + (+L) * 100, cells = [], q = {};
+  let used = 0;
+  for (let i = 1; i <= 100; i++){ const p = String(base + i), t = TU_BY_PORT[p]; if (t){ used++; q[t[6]] = (q[t[6]] || 0) + 1; } cells.push(`<button data-pcp="${p}" class="${t ? "used" : "free"}${p === PC.sel ? " sel" : ""}" title="${t ? esc(t[1] + " · " + t[0]) : "Trống"}">${i}</button>`); }
+  const qs = Object.entries(q).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => esc(x[0])).filter(Boolean).join(", ");
+  $("pcGrid").innerHTML = `<div class="pc-sum"><span>List <b class="mono">${L}</b> · <span class="mono">hcm${L}.lirecon.com</span></span><span>Đã dùng <b>${used}</b></span><span style="color:#2E9D6A">Trống <b>${100 - used}</b></span></div>${qs ? `<div class="help" style="margin:-4px 0 8px">Khu vực: ${qs}</div>` : ""}<div class="pc-grid">${cells.join("")}</div>`;
+  $("pcNote").innerHTML = `Ô số = vị trí trong List (port ${base + 1}–${base + 100}). Ô viền xanh = trống, ô mờ = đã có tủ. Chạm vào ô để xem.`;
+}
+{ $("pcQ").addEventListener("input", pcCheck);
+  $("pcZones").addEventListener("click", e => { const b = e.target.closest("[data-pcl]"); if (!b) return; PC.list = b.dataset.pcl; pcZones(); pcGrid(); });
+  $("pcGrid").addEventListener("click", e => { const b = e.target.closest("[data-pcp]"); if (!b) return; $("pcQ").value = b.dataset.pcp; pcCheck(); $("pcRes").scrollIntoView({behavior:"smooth", block:"nearest"}); });
+  $("pcRes").addEventListener("click", e => { const b = e.target.closest("[data-pcuse]"); if (!b) return;
+    if (b.dataset.pccode && TU_BY_CODE[b.dataset.pccode]){ $("mCode").value = b.dataset.pccode; $("mCode").dispatchEvent(new Event("input")); }
+    $("mPort").value = b.dataset.pcuse; $("mPort").dispatchEvent(new Event("input"));
+    $("mPort").scrollIntoView({behavior:"smooth", block:"center"}); toast("Đã điền port " + b.dataset.pcuse + " vào Nhập thông số", "ok"); });
+  setTimeout(() => { pcZones(); pcGrid(); }, 0);
+}
 function tuFlagNote(t){
   if (t[10] === "thietbi") return hint("warn", `App Thống Kê ghi thiết bị kết nối là <b>${esc(t[11] || "không rõ")}</b>, nhưng mã <b class="mono">${esc(t[0])}</b> là mã ${vendorOf(t[0])}. Kiểm tra tủ thực tế đang dùng modem nào trước khi ghi.`);
   if (t[10] === "ma") return hint("warn", `App Thống Kê ghi thiết bị <b>${esc(t[11])}</b> nhưng mã kết nối là <b class="mono">${esc(t[0])}</b> (dạng mã của hãng khác), nên <b>không tính được Port</b>. Hỏi trung tâm port của tủ này rồi nhập tay vào ô Port.`);
@@ -2746,7 +2836,7 @@ function setSource(cfg, name){
   fillEdit(source, sourceName);
   refreshButtons();
 }
-$("btnPickLib").onclick = () => { showTab("lib"); if (!lib.all().length) toast("Thư viện đang trống – dùng tab Cài tay để nhập thông số"); };
+$("btnPickLib").onclick = () => { showTab("lib"); if (!lib.all().length) toast("Thư viện đang trống – dùng tab Thay modem: gõ tên hoặc mã tủ"); };
 
 /* -- seg control -- */
 function segVal(id){ return $(id).querySelector("button.on").dataset.v; }
@@ -2882,7 +2972,18 @@ $("btnTuSync").onclick = async () => {
   catch(e){ tuSyncText(); toast(e.message + " – đang dùng danh sách có sẵn", "err"); }
   finally{ $("btnTuSync").disabled = false; }
 };
-function mCalc(){ $("mZone").innerHTML = zoneNote({port:$("mPort").value.trim(), host:$("mHost").value.trim(), proto:segVal("mProtoSeg"), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()}); }
+function mCalc(){
+  const c = {port:$("mPort").value.trim(), host:$("mHost").value.trim(), proto:segVal("mProtoSeg"), enc:segVal("mEncSeg"), pw:$("mPw").value.trim()};
+  $("mZone").innerHTML = zoneNote(c);
+  const ok = /^\d{4,5}$/.test(c.port) && c.host, own = TU_BY_PORT[c.port];
+  if (!ok){ $("mReady").innerHTML = ""; $("mAdvSum").textContent = "Thông số kết nối (nhập tay nếu tủ không có trong danh sách)"; return; }
+  const clash = own && mTu && mTu.code && own[0] !== mTu.code;
+  const who = own ? tuLabel(own) : (mTu ? mTu.code + " (chưa có trong danh sách)" : "Nhập tay");
+  $("mReady").innerHTML = `<div class="mw-ready${clash ? " bad" : ""}">${clash ? `<b>⚠ Port ${esc(c.port)} đang thuộc tủ ${esc(tuLabel(own))}.</b> Mã ${esc(mTu.code)} trùng port, hỏi trung tâm trước khi ghi.` : `<b>✓ Sẵn sàng ghi cho:</b> ${esc(who)}`}
+    <div class="row"><span>Server</span><b class="mono">${esc(c.host)}</b></div><div class="row"><span>Port</span><b class="mono">${esc(c.port)} · ${esc(c.proto)}</b></div>
+    <div class="row"><span>Mã hóa / password</span><b class="mono">${c.enc === "Bat" ? "Bật · " + esc(c.pw || "?") : "Tắt"}</b></div></div>`;
+  $("mAdvSum").textContent = "Sửa thông số (app đã tự tính)";
+}
 $("mHost").addEventListener("input", mCalc);
 $("mPw").addEventListener("input", () => { $("mPw").dataset.auto = "0"; mCalc(); });
 segBind("mProtoSeg", () => mCalc());
@@ -2938,7 +3039,7 @@ const BUILTIN_SRC = [
      "Không chạy trên điện thoại; giữ nguyên trên máy chủ."]},
   {id:"cfg", vend:"tmt", builtin:true, name:"Phần mềm cấu hình port module KNTT",
    pack:"File 2 › 2. Phan mem cau hinh port module kntt",
-   runs:"Máy tính qua cổng COM. App này đã thay thế: tab Sao chép / Cài tay",
+   runs:"Máy tính qua cổng COM. App này đã thay thế: tab Sao chép / Thay modem",
    files:"AccessPort.exe · Apsm.sys · Apsm_x64.sys · AccessPort.ini · Huong dan cau hinh port module.pdf · 4. Hướng dẫn cấu hình port module kết nối trung tâm NVDCLM2348-4G.docx · 1. Hướng dẫn cấu hình modem 4G bằng điện thoại.docx",
    guess:"modem",
    evidence:["Tài liệu <b>Trang 1–4</b>: “Hướng dẫn cấu hình port <b>module kết nối trung tâm</b>”: cấp nguồn module 4G, cắm cáp vào cổng DB9 (RS‑232/485).",
@@ -2948,7 +3049,7 @@ const BUILTIN_SRC = [
      "Tài liệu số 4 ghi model module: <b>NVDCLM2348‑4G</b>. Tài liệu số 1 hướng dẫn làm bằng điện thoại (app Serial USB Terminal, cáp CH34x) và cách tính Port từ <b>mã tủ TXYM.NB</b>: app Tủ KNTT đã làm tự động."]},
   {id:"thongke", vend:"tmt", builtin:true, name:"Danh sách tủ – app Thống Kê (CSKVTT)",
    pack:"phucle-gps.github.io/Ghinhansuco/thongke.js · cột “Mã kết nối”",
-   runs:"Có sẵn trong app (748 tủ: 298 Minh Sáng T… + 443 Thiên Minh TM… + 7 cần kiểm tra, dữ liệu 17/11/2026). Nút “Cập nhật từ app Thống Kê” ở tab Cài tay để lấy bản mới",
+   runs:"Có sẵn trong app (748 tủ: 298 Minh Sáng T… + 443 Thiên Minh TM… + 7 cần kiểm tra, dữ liệu 17/11/2026). Nút “Cập nhật từ app Thống Kê” ở tab Thay modem để lấy bản mới",
    files:"thongke.js (TK_ROWS: mã PE, tên tủ, tên ngắn, đường, phường, quận, địa chỉ, thiết bị kết nối, mã kết nối TXYM.NB / TMXYM.NB)",
    guess:"modem",
    evidence:["Lấy các tủ có mã kết nối <b>TXYM.NB</b> (Minh Sáng) và <b>TMXYM.NB</b> (Thiên Minh). Hai hãng dùng <b>chung một cách tính</b> Port / server / password. Mã SL… (Slighting) là hãng khác.",
@@ -3634,12 +3735,35 @@ async function swdProgPage(img, off, slow){
 async function swdErasePage(off){ await swd.wr32(FL.CR, 0x02); await swd.wr32(FL.AR, SWD_FLASH + off); await swd.wr32(FL.CR, 0x42); await swdWaitBusy(); await swd.wr32(FL.CR, 0); }
 async function swdVerifyPage(img, off){ const r = await swd.readMem(SWD_FLASH + off, 1024), r2 = await swd.readMem(SWD_FLASH + off + 1024, 1024); for (let i = 0; i < 1024; i++){ if (r[i] !== img[off + i] || r2[i] !== img[off + 1024 + i]) return false; } return true; }
 
+/* Chọn ST-Link: lọc theo mã ST; không thấy thì cho quét mọi thiết bị USB để biết điện thoại có nhận gì không */
+const STL_CHECK = `<ol style="margin:6px 0 0 18px;padding:0;line-height:1.55">
+  <li>Đèn trên ST‑Link có sáng không? Không sáng → cáp/đầu OTG không cấp điện hoặc điện thoại chưa bật OTG (Xiaomi/Oppo/Vivo: Cài đặt → tìm “OTG” → bật).</li>
+  <li>Thử đầu OTG khác: nhiều đầu chuyển rẻ chỉ có dây sạc. Đầu chuyển USB‑A → Type‑C loại “OTG” mới dùng được.</li>
+  <li>Rút ST‑Link ra, cắm lại, đợi 2 giây. Nếu Android hỏi mở bằng ứng dụng nào: chọn <b>Chrome</b> hoặc bỏ qua.</li>
+  <li>Thử cắm ST‑Link vào máy tính: Windows phải thấy “STM32 STLink” trong Device Manager.</li></ol>`;
+async function stlPick(){
+  try { return await navigator.usb.requestDevice({filters: STLink.FILTERS}); }
+  catch(e){ if (e.name !== "NotFoundError") throw e; }
+  const go = await dialog({title:"Không thấy ST‑Link", html:"Điện thoại chưa nhận ra ST‑Link. Kiểm tra nhanh:" + STL_CHECK + "<p style='margin:10px 0 0'>Bấm <b>Quét mọi thiết bị USB</b> để xem điện thoại đang nhận được thiết bị nào.</p>", actions:[{text:"Đóng", value:0, cls:"ghost"}, {text:"Quét mọi thiết bị USB", value:1}]});
+  if (!go) throw new Error("Chưa chọn ST‑Link.");
+  let d;
+  try { d = await navigator.usb.requestDevice({filters: []}); }
+  catch(e){ if (e.name === "NotFoundError") throw new Error("Điện thoại không nhận thiết bị USB nào → lỗi ở cáp/đầu OTG, OTG chưa bật, hoặc ST‑Link hỏng. Xem các bước kiểm tra ở trên."); throw e; }
+  const id = d.vendorId.toString(16).padStart(4, "0") + ":" + d.productId.toString(16).padStart(4, "0");
+  plog(`[ST‑Link] thiết bị chọn: ${d.productName || "?"} (${id})`);
+  if (d.vendorId !== 0x0483){
+    const ok = await dialog({title:"Thiết bị lạ", html:`Thiết bị <b>${esc(d.productName || "không tên")}</b> mã <b>${id}</b> không phải mã ST‑Link (0483:3748). Có thể là bản nhái khác mã. Thử kết nối như ST‑Link?<br><small>Chụp màn hình này gửi người phát triển để thêm mã vào danh sách.</small>`, actions:[{text:"Hủy", value:0, cls:"ghost"}, {text:"Thử kết nối", value:1}]});
+    if (!ok) throw new Error("Đã hủy: thiết bị " + id + " không phải ST‑Link.");
+  }
+  return d;
+}
+
 /* Kết nối: giữ RESET, vào SWD, dừng lõi, kiểm tra chip */
 async function swdConnect(L){
   if (!navigator.usb) throw new Error("Trình duyệt chưa hỗ trợ USB. Dùng Chrome trên Android, cắm ST‑Link qua cáp OTG.");
   let dev = null;
   const known = (await navigator.usb.getDevices()).filter(d => d.vendorId === 0x0483);
-  dev = known[0] || await navigator.usb.requestDevice({filters: STLink.FILTERS});
+  dev = known[0] || await stlPick();
   if (swd) await swd.close();
   swd = new STLink(dev); await swd.open();
   const v = await swd.version(); await swd.leaveMode();
@@ -3997,7 +4121,7 @@ $("mapNavStop").onclick = () => { navStop(true); say("Đã dừng dẫn đườn
 $("mapNavVoice").onclick = () => { const c = MAP_CFG(); c.voice = !c.voice; store.set("mapCfg", c); $("mapNavVoice").textContent = c.voice ? "🔊" : "🔇"; if (!c.voice) try{ speechSynthesis.cancel(); }catch(_){} };
 
 /* ============ Cài đặt (nút bánh răng) ============ */
-const APP_VER = "v38 · 03/12/2026";
+const APP_VER = "v41 · 05/12/2026";
 function setApplyTheme(){ const t = store.get("theme", "auto"); if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; }
 function setRender(){
   $("setTheme").value = store.get("theme", "auto"); $("setAdmMin").value = String(ADM_MIN);
@@ -4141,7 +4265,7 @@ let liveTimer = null, livePrev = null, liveAct = {};
 async function swdAttach(){
   if (!navigator.usb) throw new Error("Trình duyệt chưa hỗ trợ USB. Dùng Chrome trên Android, cắm ST‑Link qua cáp OTG.");
   const known = (await navigator.usb.getDevices()).filter(d => d.vendorId === 0x0483);
-  const dev = known[0] || await navigator.usb.requestDevice({filters: STLink.FILTERS});
+  const dev = known[0] || await stlPick();
   if (swd) await swd.close();
   swd = new STLink(dev); await swd.open();
   const v = await swd.version(); await swd.leaveMode();
@@ -4238,13 +4362,13 @@ $("btnDgModem").onclick = async () => {
     if (!await openMenu()){
       L[1].className = "bad"; L[1].textContent = "Modem không trả lời";
       m.mcu = "bad"; m.rs = "warn"; m.pwr = "warn"; m.cfg = "na";
-      m.verdictSt = "bad"; m.verdict = "<b>Modem không trả lời.</b> Theo thứ tự: (1) đèn nguồn modem có sáng không → không sáng là <b>hư nguồn / adapter</b>; (2) thử cáp bằng cách nối chân 2–3 đầu DB9 và gõ ở Terminal, chữ hiện lại là cáp tốt; (3) cáp tốt, có nguồn mà vẫn im: <b>hư cổng RS232 hoặc vi xử lý modem</b> → thay modem, nạp bằng mục Cài tay.";
+      m.verdictSt = "bad"; m.verdict = "<b>Modem không trả lời.</b> Theo thứ tự: (1) đèn nguồn modem có sáng không → không sáng là <b>hư nguồn / adapter</b>; (2) thử cáp bằng cách nối chân 2–3 đầu DB9 và gõ ở Terminal, chữ hiện lại là cáp tốt; (3) cáp tốt, có nguồn mà vẫn im: <b>hư cổng RS232 hoặc vi xử lý modem</b> → thay modem, nạp bằng mục Thay modem.";
       return;
     }
     m.pwr = "ok"; m.rs = "ok"; m.mcu = "ok";
     L[1].className = "ok"; L[1].textContent = "Modem trả lời menu: nguồn, cổng RS232, vi xử lý tốt";
     L[2].className = "run"; const p = await readParams();
-    if (!p){ L[2].className = "bad"; m.cfg = "warn"; m.verdictSt = "warn"; m.verdict = "Modem có menu nhưng không đọc được cấu hình. Thử lại, hoặc nạp lại bằng mục Cài tay."; return; }
+    if (!p){ L[2].className = "bad"; m.cfg = "warn"; m.verdictSt = "warn"; m.verdict = "Modem có menu nhưng không đọc được cấu hình. Thử lại, hoặc nạp lại bằng mục Thay modem."; return; }
     L[2].className = "ok"; L[2].textContent = `${p.proto} · ${p.host} · port ${p.port} · mã hóa ${encTxt(p.enc)}${p.pw ? " · " + p.pw : ""}`;
     L[3].className = "run";
     const probs = [], exp = dgExpect(), cp = calcPort(p.port);
@@ -4260,7 +4384,7 @@ $("btnDgModem").onclick = async () => {
     if (p.enc !== "Bat") probs.push("mã hóa đang Tắt (thường là Bật)");
     const t = exp ? tuNameForPort(exp.port) : tuNameForPort(p.port);
     if (probs.length){ m.cfg = "bad"; L[3].className = "bad"; L[3].textContent = "Cấu hình sai: " + probs.join("; ");
-      m.verdictSt = "bad"; m.verdict = `<b>Modem còn tốt nhưng cấu hình sai</b> (${esc(probs.join("; "))}). Vào <b>Cài tay</b>, chọn đúng tủ và bấm Ghi.`; }
+      m.verdictSt = "bad"; m.verdict = `<b>Modem còn tốt nhưng cấu hình sai</b> (${esc(probs.join("; "))}). Vào <b>Thay modem</b>, gõ tên tủ và bấm Ghi.`; }
     else { m.cfg = "ok"; L[3].className = "ok"; L[3].textContent = "Cấu hình đúng" + (t ? " · tủ " + t : "");
       m.net = "warn"; m.verdictSt = "ok"; m.verdict = `<b>Modem tốt, cấu hình đúng</b>${t ? " (" + esc(t) + ")" : ""}. Nếu trung tâm vẫn báo mất kết nối: kiểm tra <b>SIM (còn tiền/data), ăng‑ten, đèn mạng 4G</b>, rồi kiểm tra bộ điều khiển.`; }
   }catch(e){ const r = L.find(x => x.className === "run"); if (r) r.className = "bad"; m.verdictSt = "bad"; m.verdict = "Lỗi khi kiểm tra modem: " + esc(e.message); }
@@ -4642,7 +4766,7 @@ const HUB_ITEMS = [
   {k:"chip",      ic:"i-write",   t:"Chép bo", s:"ST‑Link", go:() => { hubGo("tmt", "ctrl"); showTab("chip"); }},
   {k:"sl-ctrl",   ic:"i-chip",    t:"Bộ điều khiển", s:"Slight", go:() => hubGo("sl", "ctrl")},
   {k:"sl-modem",  ic:"i-antenna", t:"Modem KNTT", s:"Slight", go:() => hubGo("sl", "modem")},
-  {k:"manual",    ic:"i-sliders", t:"Cài tay", s:"theo mã tủ", go:() => { hubGo("tmt", "modem"); showTab("manual"); }},
+  {k:"manual",    ic:"i-sliders", t:"Thay modem", s:"theo tên / mã tủ", go:() => { hubGo("tmt", "modem"); showTab("manual"); }},
   {k:"maps",      ic:"i-map",     t:"Maps", s:"tìm đường tới tủ", go:() => openMaps()}];
 function hubGo(v, m){ if (vendor !== v) setVendor(v, true); setMode(m, true); }
 function hubCurrent(){ const t = document.querySelector(".view.active")?.id?.replace("view-", ""); if (t === "diag") return "diag"; if (t === "chip") return "chip"; if (t === "manual") return "manual"; return (vendor === "sl" ? "sl-" : "tmt-") + mode; }
@@ -4756,13 +4880,13 @@ const BOOK = [
     "<b>Đọc module cũ</b>, đặt tên tủ để lưu vào Thư viện.",
     "Chuyển đầu DB9 sang <b>modem mới</b>, bấm <b>Nạp vào module mới</b>.",
     "App đọc lại để kiểm tra. Tháo modem cũ, không để 2 modem cùng port."]},
-  {t:"Cài tay theo mã tủ", s:"Modem chết, chỉ còn tên / mã tủ", go:() => { hubGo("tmt", "modem"); showTab("manual"); }, li:[
+  {t:"Thay modem theo tên / mã tủ", s:"Modem chết, chỉ còn tên / mã tủ", go:() => { hubGo("tmt", "modem"); showTab("manual"); }, li:[
     "Gõ tên tủ hoặc mã <b>T…</b> / <b>TM…</b>, chọn trong gợi ý.",
     "App tự tính: <b>Port = 10000 + XY×100 + M×10 + NB</b>.",
     "Server <b>hcmLL.lirecon.com</b>, password <b>T + 4 số cuối port</b>.",
     "Lắp SIM có data, bấm <b>Ghi</b>, gọi trung tâm kiểm tra."]},
   {t:"Kiểm tra tổng thể 🩺", s:"Modem hay bộ điều khiển hư", go:() => { hubGo("tmt", "modem"); showTab("diag"); dgRender(); }, li:[
-    "<b>Modem:</b> cáp RS232. Không trả lời → hư nguồn / cổng / vi xử lý. Trả lời mà sai cấu hình → Cài tay.",
+    "<b>Modem:</b> cáp RS232. Không trả lời → hư nguồn / cổng / vi xử lý. Trả lời mà sai cấu hình → Thay modem.",
     "<b>Bộ điều khiển:</b> ST‑Link. Kiểm nguồn 3,3 V, chip, thạch anh, chương trình, 5 cổng.",
     "Ô <b>đỏ</b> là khối hư, kèm <b>số chân chip</b> để dò.",
     "App chỉ đọc, không ghi gì vào thiết bị."]},
